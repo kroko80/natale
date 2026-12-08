@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>🎄 Countdown bis Heiligabend · Natale in Italia</title>
+<meta name="description" content="Wie lange noch bis Heiligabend? Jeden Tag ein neuer Spruch von unseren zwei Spitzen. · Quanto manca alla Vigilia?">
+<meta property="og:title" content="🎄 Countdown bis Heiligabend · Natale in Italia">
+<meta property="og:description" content="Wie lange noch? Jeden Tag ein neuer Spruch von unseren zwei Spitzen 🐾 · Quanto manca alla Vigilia?">
+<meta property="og:image" content="https://kroko80.github.io/natale/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#7a1f1f">
+<style>
+  :root { --red:#b3261e; --dark:#3b1414; --cream:#fff7ea; --gold:#f2b33d; --green:#2f6b3a; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; }
+  body { font-family: "Avenir Next", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--dark);
+         background: radial-gradient(circle at 50% 0%, #a3322b 0%, #6d1717 55%, #3d0d0d 100%); min-height:100%; overflow-x:hidden; }
+  canvas#snow { position:fixed; inset:0; pointer-events:none; z-index:5; }
+  .wrap { position:relative; z-index:2; max-width:520px; margin:0 auto; padding:22px 16px 40px; }
+  h1 { color:#fff; text-align:center; font-size:28px; margin:6px 0 2px; letter-spacing:.3px; text-shadow:0 2px 0 rgba(0,0,0,.25); }
+  .it { color:#ffd9a8; text-align:center; font-size:15px; margin:0 0 16px; font-style:italic; }
+  .card { background:var(--cream); border-radius:26px; box-shadow:0 14px 40px rgba(0,0,0,.35); overflow:hidden; }
+  .img { position:relative; aspect-ratio: 2/3; background:#f3e3c8 center/cover no-repeat; cursor:pointer; }
+  .img .tap { position:absolute; bottom:12px; right:12px; background:rgba(255,255,255,.85); border-radius:999px; padding:6px 12px; font-size:13px; font-weight:600; }
+  .count { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; padding:16px 14px 6px; }
+  .box { background:#fff; border:3px solid var(--dark); border-radius:16px; text-align:center; padding:8px 2px 6px; }
+  .box b { display:block; font-size:34px; line-height:1.05; font-variant-numeric:tabular-nums; color:var(--red); }
+  .box span { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.5px; }
+  .box small { display:block; font-size:10px; color:#8b6b5b; font-style:italic; }
+  .big { text-align:center; padding:10px 18px 0; font-size:18px; font-weight:700; }
+  .joke { margin:14px 14px 18px; background:#fff; border-radius:18px; border:3px dashed var(--gold); padding:14px 16px; }
+  .joke .de { font-size:19px; font-weight:600; line-height:1.35; }
+  .joke .itx { font-size:15px; color:#7a5a4a; font-style:italic; margin-top:8px; line-height:1.35; }
+  .tag { display:inline-block; background:var(--green); color:#fff; border-radius:999px; font-size:12px; font-weight:700; padding:3px 10px; margin-bottom:8px; }
+  .btns { display:flex; gap:10px; justify-content:center; padding:0 14px 18px; }
+  button { font:inherit; font-weight:700; border:3px solid var(--dark); background:var(--gold); color:var(--dark); border-radius:999px; padding:10px 16px; font-size:15px; cursor:pointer; }
+  button.alt { background:#fff; }
+  .foot { color:#ffd9a8; text-align:center; font-size:11px; margin-top:16px; opacity:.85; }
+  .party .box b { color:var(--green); }
+  @keyframes pop { 0%{transform:scale(1)} 40%{transform:scale(1.08)} 100%{transform:scale(1)} }
+  .pop { animation:pop .5s ease; }
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<div class="wrap">
+  <h1 id="h">🎄 Countdown bis Heiligabend</h1>
+  <p class="it" id="hit">Il conto alla rovescia per la Vigilia di Natale</p>
+  <div class="card" id="card">
+    <div class="img" id="img" title="Antippen!"><div class="tap">🐾 antippen · tocca</div></div>
+    <div class="big" id="big"></div>
+    <div class="count" id="count">
+      <div class="box"><b id="d">–</b><span>Tage</span><small>giorni</small></div>
+      <div class="box"><b id="hh">–</b><span>Std.</span><small>ore</small></div>
+      <div class="box"><b id="mm">–</b><span>Min.</span><small>minuti</small></div>
+      <div class="box"><b id="ss">–</b><span>Sek.</span><small>secondi</small></div>
+    </div>
+    <div class="joke">
+      <div class="tag" id="tag">Spruch des Tages · La frase del giorno</div>
+      <div class="de" id="jde"></div>
+      <div class="itx" id="jit"></div>
+    </div>
+    <div class="btns">
+      <button id="music">🎵 Musik an</button>
+      <button class="alt" id="next">😂 Noch einer!</button>
+    </div>
+  </div>
+  <p class="foot">Mit 🐾 aus Graz · Musik: „Jingle Bells“ von Kevin MacLeod (incompetech.com), CC BY 4.0</p>
+</div>
+<audio id="audio" src="jingle.mp3" loop preload="none"></audio>
+<script>
+const JOKES = [{"d": 16, "de": "Dieses Jahr feiern wir zum ersten Mal in Italien! Die Hunde üben schon den Blick: „Ist der Panettone für mich?“", "it": "Quest'anno festeggiamo per la prima volta in Italia! I cani si allenano già: „Questo panettone è per me?“"}, {"d": 15, "de": "Kekse backen: 3 Bleche gebacken, 2 Bleche gegessen, 1 Blech von den Hunden „kontrolliert“.", "it": "Biscotti: 3 teglie sfornate, 2 mangiate, 1 „controllata“ dai cani."}, {"d": 14, "de": "Wichtigste Vokabel für Italien: „Ancora un po'?“ – Noch ein bisschen? Unsere Antwort: immer Sì!", "it": "La parola più importante: „Ancora un po'?“ La nostra risposta: sempre sì!"}, {"d": 13, "de": "Koffer-Stand: 2 Koffer Gewand, 3 Koffer Hundespielzeug, 0 Platz für Panettone. Problem erkannt.", "it": "Valigie: 2 per i vestiti, 3 per i giochi dei cani, 0 posto per il panettone. Problema!"}, {"d": 12, "de": "Vanillekipferl gegen Panettone – wir bleiben neutral und essen einfach beides.", "it": "Vanillekipferl contro panettone: restiamo neutrali e mangiamo tutti e due."}, {"d": 11, "de": "Unser Diätplan bis Weihnachten ist fertig. Er hat ganze 11 Minuten gehalten.", "it": "La nostra dieta fino a Natale è finita. È durata ben 11 minuti."}, {"d": 10, "de": "Der Große hat entschieden: Der Christbaum ist ab sofort sein Kuschelplatz.", "it": "Il cane grande ha deciso: l'albero di Natale è la sua nuova cuccia."}, {"d": 9, "de": "Geschenke-Stand: alles gekauft. Also … fast alles. Also … eine Idee haben wir schon.", "it": "Regali: tutto comprato. Cioè … quasi. Cioè … abbiamo un'idea."}, {"d": 8, "de": "Noch 8 Mal schlafen. Für die Hunde kein Problem – die schlafen eh 20 Stunden am Tag.", "it": "Ancora 8 notti. Per i cani è facile: dormono 20 ore al giorno."}, {"d": 7, "de": "Noch eine Woche! Die Hunde üben schon Weihnachtslieder. Leider sehr laut.", "it": "Manca una settimana! I cani provano già le canzoni di Natale. Purtroppo a voce alta."}, {"d": 6, "de": "Neue Regel: Wer „Frohe Weihnachten“ ohne Fehler sagt, bekommt das größte Stück Panettone. 😉", "it": "Nuova regola: chi dice „Frohe Weihnachten“ senza errori riceve la fetta più grande di panettone. 😉"}, {"d": 5, "de": "Italienisches Weihnachtsessen: 7 Gänge. Unser Magen: „Ich schaff das.“ Die Hunde: „Wir helfen.“", "it": "Cena di Natale: tante portate. Il nostro stomaco: „Ce la faccio.“ I cani: „Ti aiutiamo noi.“"}, {"d": 4, "de": "Der Wunschzettel der Hunde: 1. Wurst. 2. Wurst. 3. Noch mehr Wurst.", "it": "La lista dei desideri dei cani: 1. salame, 2. salame, 3. ancora salame."}, {"d": 3, "de": "Die Koffer sind gepackt. Die Hunde liegen drin. Wir nehmen das als Ja.", "it": "Le valigie sono pronte. I cani ci sono già dentro. Lo prendiamo come un sì."}, {"d": 2, "de": "Übermorgen! Unser Italienisch ist perfekt: Ciao, Grazie, Pizza und „noch ein Stück bitte“.", "it": "Dopodomani! Il nostro italiano è perfetto: ciao, grazie, pizza e „ancora un pezzo, per favore“."}, {"d": 1, "de": "Morgen ist Heiligabend! Wer schläft heute noch? Die Hunde. Sonst keiner.", "it": "Domani è la Vigilia! Chi dorme stanotte? Solo i cani."}, {"d": 0, "de": "Heute ist Heiligabend! Frohe Weihnachten an die ganze Familie! 🎄", "it": "Oggi è la Vigilia! Buon Natale a tutta la famiglia! 🎄"}, {"d": -1, "de": "Was macht ein Spitz unterm Christbaum? Er sucht das Geschenk mit der Wurst drin.", "it": "Cosa fa uno Spitz sotto l'albero? Cerca il regalo con dentro il salame."}, {"d": -1, "de": "Warum sind Hunde so gut im Geschenke-Auspacken? Sie üben das ganze Jahr – mit ihrem Spielzeug.", "it": "Perché i cani sono così bravi a scartare i regali? Si allenano tutto l'anno con i giocattoli."}, {"d": -1, "de": "Unser Christbaum hat zwei Sorten Kugeln: Glaskugeln oben, Tennisbälle unten.", "it": "Il nostro albero ha due tipi di palline: di vetro in alto, da tennis in basso."}, {"d": -1, "de": "Der Kleine hat gelernt, „Panettone“ zu sagen. Klingt aber eher wie „Wuff“.", "it": "Il piccolo ha imparato a dire „panettone“. Però suona più come „bau“."}, {"d": -1, "de": "Italienische Oma-Regel: Wenn du nicht mehr kannst, kommt der Nachtisch.", "it": "La regola della nonna: quando non ce la fai più, arriva il dolce."}, {"d": -1, "de": "Die Hunde haben einen Brief ans Christkind geschrieben. Leider war er sehr nass.", "it": "I cani hanno scritto una lettera a Gesù Bambino. Purtroppo era tutta bagnata."}, {"d": -1, "de": "Tombola mit vollem Bauch: Wir verstehen nur die Zahlen. Und die auch nur bis zehn.", "it": "Tombola a pancia piena: capiamo solo i numeri. E solo fino a dieci."}, {"d": -1, "de": "Lametta-Alarm! Der Große glitzert jetzt bis Ostern.", "it": "Allarme decorazioni! Il cane grande brillerà fino a Pasqua."}, {"d": -1, "de": "Wir haben eine Weihnachts-Einkaufsliste geschrieben. Die Hunde haben sie gefressen.", "it": "Abbiamo scritto la lista della spesa per Natale. I cani se la sono mangiata."}, {"d": -1, "de": "Weihnachtsstress? Nicht bei uns. Der Hund macht ein Nickerchen – und wir machen mit.", "it": "Stress di Natale? Non da noi. Il cane fa un pisolino e noi lo seguiamo."}];
+const TARGET = new Date("2026-12-24T00:00:00+01:00");
+const IMGS = ["s1.jpg","s2.jpg","s3.jpg","s4.jpg","s5.jpg","s6.jpg"];
+const $ = id => document.getElementById(id);
+function daysLeft(now){ const a=new Date(now.toLocaleString("en-US",{timeZone:"Europe/Vienna"})); a.setHours(0,0,0,0); return Math.round((new Date(2026,11,24)-a)/864e5); }
+let jokeIdx = null, imgIdx = 0;
+function showJoke(j){ $("jde").textContent=j.de; $("jit").textContent="🇮🇹 "+j.it; }
+function tick(){
+  const now=new Date(), ms=TARGET-now, dl=daysLeft(now);
+  if (ms<=0 || dl<=0){
+    document.body.classList.add("party");
+    ["d","hh","mm","ss"].forEach(k=>$(k).textContent="🎉");
+    $("big").textContent = dl<0 ? "Frohe Weihnachten! · Buon Natale!" : "Heute ist Heiligabend! · Oggi è la Vigilia!";
+  } else {
+    const s=Math.floor(ms/1000);
+    $("d").textContent=Math.floor(s/86400); $("hh").textContent=String(Math.floor(s%86400/3600)).padStart(2,"0");
+    $("mm").textContent=String(Math.floor(s%3600/60)).padStart(2,"0"); $("ss").textContent=String(s%60).padStart(2,"0");
+    $("big").textContent = dl===1 ? "Morgen ist es so weit! · Domani è la Vigilia!" : `Noch ${dl} Mal schlafen! · Ancora ${dl} notti!`;
+  }
+  if (jokeIdx===null){
+    const d=Math.max(0,Math.min(16,dl));
+    jokeIdx = JOKES.findIndex(j=>j.d===d); if(jokeIdx<0) jokeIdx=0;
+    showJoke(JOKES[jokeIdx]);
+    imgIdx = (16-d) % IMGS.length; $("img").style.backgroundImage=`url(${IMGS[imgIdx]})`;
+  }
+}
+tick(); setInterval(tick,1000);
+$("next").onclick=()=>{ const dl=Math.max(0,daysLeft(new Date())); const pool=JOKES.filter(j=>j.d>dl||j.d===-1);
+  let k; do { k=pool[Math.floor(Math.random()*pool.length)]; } while(pool.length>1 && k.de===$("jde").textContent);
+  showJoke(k); $("tag").textContent="Noch einer! · Un'altra!"; document.querySelector(".joke").classList.remove("pop"); void document.querySelector(".joke").offsetWidth; document.querySelector(".joke").classList.add("pop"); };
+$("img").onclick=()=>{ imgIdx=(imgIdx+1)%IMGS.length; $("img").style.backgroundImage=`url(${IMGS[imgIdx]})`; burst(); };
+$("music").onclick=()=>{ const a=$("audio"); if(a.paused){ a.volume=.5; a.play(); $("music").textContent="🔇 Musik aus"; } else { a.pause(); $("music").textContent="🎵 Musik an"; } };
+// Schnee
+const c=$("snow"), x=c.getContext("2d"); let W,H,fl=[];
+function rs(){ W=c.width=innerWidth*devicePixelRatio; H=c.height=innerHeight*devicePixelRatio; fl=Array.from({length:90},()=>({x:Math.random()*W,y:Math.random()*H,r:(1+Math.random()*3)*devicePixelRatio,v:.4+Math.random()*1.2,w:Math.random()*6.28})); }
+rs(); addEventListener("resize",rs);
+let conf=[];
+function burst(){ const cols=["#f2b33d","#b3261e","#2f6b3a","#ffffff","#4aa3df"]; for(let i=0;i<60;i++) conf.push({x:W/2,y:H*.35,vx:(Math.random()-.5)*14*devicePixelRatio,vy:(-Math.random()*12-4)*devicePixelRatio,c:cols[i%5],l:90}); }
+(function loop(){ x.clearRect(0,0,W,H); x.fillStyle="rgba(255,255,255,.9)";
+  for(const f of fl){ f.y+=f.v*devicePixelRatio; f.w+=.02; f.x+=Math.sin(f.w)*.6; if(f.y>H){f.y=-5;f.x=Math.random()*W;} x.beginPath(); x.arc(f.x,f.y,f.r,0,6.28); x.fill(); }
+  for(const p of conf){ p.x+=p.vx; p.y+=p.vy; p.vy+=.45*devicePixelRatio; p.l--; x.fillStyle=p.c; x.fillRect(p.x,p.y,8*devicePixelRatio,5*devicePixelRatio); }
+  conf=conf.filter(p=>p.l>0); requestAnimationFrame(loop); })();
+if (daysLeft(new Date())<=0) setTimeout(burst,600);
+</script>
+</body>
+</html>
