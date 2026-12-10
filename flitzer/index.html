@@ -159,6 +159,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { MarchingCubes } from 'three/addons/objects/MarchingCubes.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 // ================= Grundgerüst =================
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -619,6 +620,34 @@ function solidColor(geo, hex) {
   geo.setAttribute('color', new THREE.BufferAttribute(a, 3)); geo.setAttribute('aFur', new THREE.BufferAttribute(new Float32Array(n).fill(0.6), 1)); return geo;
 }
 
+const pmrem = new THREE.PMREMGenerator(renderer);
+const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;   // nur für Augen, Nase, Zunge (Spiegelungen)
+const realEyeTex = canvasTex(256, 256, (g, w) => {   // echte Hunde-Iris: dunkelbraun, feine Fasern, große Pupille
+  const c = w / 2, R = c;
+  g.fillStyle = '#120804'; g.beginPath(); g.arc(c, c, R, 0, 7); g.fill();
+  const grd = g.createRadialGradient(c, c, R * 0.3, c, c, R * 0.92);
+  grd.addColorStop(0, '#4e2a12'); grd.addColorStop(0.55, '#3a1e0c'); grd.addColorStop(1, '#1c0e06');
+  g.fillStyle = grd; g.beginPath(); g.arc(c, c, R * 0.92, 0, 7); g.fill();
+  for (let i = 0; i < 260; i++) {   // Fasern
+    const a = Math.random() * 6.283, r0 = R * (0.4 + Math.random() * 0.1), r1 = R * (0.7 + Math.random() * 0.2);
+    g.strokeStyle = Math.random() < 0.5 ? 'rgba(120,70,30,.28)' : 'rgba(15,7,3,.3)'; g.lineWidth = 1 + Math.random() * 1.5;
+    g.beginPath(); g.moveTo(c + Math.cos(a) * r0, c + Math.sin(a) * r0); g.lineTo(c + Math.cos(a) * r1, c + Math.sin(a) * r1); g.stroke();
+  }
+  const pg = g.createRadialGradient(c, c, R * 0.42, c, c, R * 0.5);
+  pg.addColorStop(0, '#030202'); pg.addColorStop(1, 'rgba(3,2,2,0)');
+  g.fillStyle = pg; g.beginPath(); g.arc(c, c, R * 0.5, 0, 7); g.fill();
+  g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.ellipse(c - 30, c - 34, 11, 9, -0.5, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.arc(c + 34, c + 38, 5, 0, 7); g.fill();
+});
+const eyeDomeGeo = (() => {   // leicht gewölbte Hornhaut, damit sich das Licht natürlich spiegelt
+  const gg = new THREE.CircleGeometry(0.066, 40, 0, Math.PI * 2); const p = gg.attributes.position;
+  for (let i = 0; i < p.count; i++) { const r2 = (p.getX(i) ** 2 + p.getY(i) ** 2) / 0.066 ** 2; p.setZ(i, 0.018 * (1 - r2)); }
+  gg.computeVertexNormals(); return gg;
+})();
+const noseBumpTex = (() => {   // ledrige Nasenoberfläche
+  const t = canvasTex(128, 128, (g, w, h) => { g.fillStyle = '#808080'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 420; i++) { const v = Math.random() < 0.5 ? 40 : 200; g.fillStyle = `rgb(${v},${v},${v})`; g.beginPath(); g.arc(Math.random() * w, Math.random() * h, 1.5 + Math.random() * 2.5, 0, 7); g.fill(); } });
+  t.colorSpace = THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 2); return t;
+})();
 const eyeTexCache = {};
 function cuteEyeTex(sx) {   // Kulleraugen: brauner Verlauf, große Pupille, zwei Lichtpunkte
   if (eyeTexCache[sx]) return eyeTexCache[sx];
@@ -687,7 +716,7 @@ function buildDogInto(target, eq, lowQ = false) {
 
   // Kopf: ein durchgehender Kopf mit Maske, hellen Brauen und hellem Untergesicht
   const head = new THREE.Group(); head.position.set(0, by + (LAB ? 0.42 : 0.5), LAB ? -0.52 : -0.46); body.add(head);
-  head.scale.setScalar(1.08);
+  head.scale.setScalar(1.04);
   const headGeo = LAB ? blobGeometry([   // Labrador-Kopf mit grauer Schnauze
     [0, 0.02, 0.02, 0.23, G1, 1, 0.5], [0, 0.1, -0.06, 0.17, G1, 1, 0.4], [0, -0.03, 0.16, 0.19, G1], [-0.14, -0.06, -0.04, 0.13, G1], [0.14, -0.06, -0.04, 0.13, G1],
     [0, -0.08, -0.24, 0.12, MZ, 1.6, 0.3], [0, -0.07, -0.3, 0.1, MZ, 1.8, 0.25], [0, -0.13, -0.27, 0.085, MZ, 1.6, 0.3], [-0.08, -0.04, -0.27, 0.07, MZ, 1.2], [0.08, -0.04, -0.27, 0.07, MZ, 1.2],
@@ -697,32 +726,42 @@ function buildDogInto(target, eq, lowQ = false) {
     [-0.2, -0.1, -0.05, 0.18, CR, 1.5, 1.3], [0.2, -0.1, -0.05, 0.18, CR, 1.5, 1.3],   // flauschige Backen
     [0, -0.12, -0.2, 0.15, CR, 1.5, 0.5], [0, -0.07, -0.285, 0.12, CR, 1.6, 0.2], [0, -0.05, -0.335, 0.09, CR, 1.6, 0.15], [0, -0.15, -0.28, 0.085, CR, 1.5, 0.3],
     [-0.13, 0.05, -0.23, 0.08, MK, 3, 0.2], [0.13, 0.05, -0.23, 0.08, MK, 3, 0.2],  // dunkle Maske
-    [-0.14, 0.18, -0.2, 0.052, CR, 6, 0.35], [0.14, 0.18, -0.2, 0.052, CR, 6, 0.35],  // helle Brauen
+    [-0.14, 0.165, -0.215, 0.06, CR, 9, 0.35], [0.14, 0.165, -0.215, 0.06, CR, 9, 0.35],  // helle Brauen (im Fell)
     [-0.1, -0.05, -0.27, 0.065, CR, 1.6, 0.25], [0.1, -0.05, -0.27, 0.065, CR, 1.6, 0.25],
   ]);
   furMesh(headGeo, head, LAB ? 0.014 : 0.05, LAB ? 360 : 220);
   const fz = (x, y) => frontZ(headGeo, x, y, 0.035);
   // Nase, Maul, Zunge (glänzend, feucht)
-  const mNose = new THREE.MeshPhysicalMaterial({ color: 0x151515, roughness: 0.35, clearcoat: 0.6, clearcoatRoughness: 0.3 });
-  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.058, 18, 12), mNose); nose.scale.set(1.15, 0.78, 0.8); const noseZ = fz(0, -0.03) - 0.002; nose.position.set(0, -0.025, noseZ); head.add(nose);
-  for (const sx of [-1, 1]) { const nost = new THREE.Mesh(new THREE.SphereGeometry(0.011, 8, 6), new THREE.MeshBasicMaterial({ color: 0x000000 })); nost.position.set(sx * 0.02, -0.038, noseZ - 0.04); head.add(nost); }
-  const nGlint = new THREE.Mesh(new THREE.SphereGeometry(0.012, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff })); nGlint.position.set(-0.018, -0.005, noseZ - 0.04); head.add(nGlint);
-  const mouth = new THREE.Mesh(new THREE.SphereGeometry(0.07, 14, 10), std(0x4a1a1e, { roughness: 0.6 })); mouth.scale.set(1.3, 0.5, 0.5); mouth.position.set(0, -0.16, fz(0, -0.15) + 0.025); head.add(mouth);
+  const mNose = new THREE.MeshPhysicalMaterial({ color: 0x0d0c0b, roughness: 0.42, clearcoat: 0.7, clearcoatRoughness: 0.18, bumpMap: noseBumpTex, bumpScale: 0.6, envMap: envTex, envMapIntensity: 0.35 });
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.056, 24, 16), mNose); nose.scale.set(1.2, 0.8, 0.82); const noseZ = fz(0, -0.03) - 0.002; nose.position.set(0, -0.025, noseZ); head.add(nose);
+  const mDark = new THREE.MeshBasicMaterial({ color: 0x050403 });
+  for (const sx of [-1, 1]) { const nost = new THREE.Mesh(new THREE.SphereGeometry(0.012, 10, 8), mDark); nost.scale.set(1.5, 0.75, 0.6); nost.rotation.z = sx * 0.5; nost.position.set(sx * 0.024, -0.036, noseZ - 0.041); head.add(nost); }
+  const philtrum = box(0.004, 0.035, 0.004, mDark); philtrum.position.set(0, -0.078, fz(0, -0.078) - 0.002); head.add(philtrum);
+  for (const sx of [-1, 1]) for (let k = 0; k < 4; k++) {   // Schnurrhaar-Punkte
+    const wd = new THREE.Mesh(new THREE.CircleGeometry(0.0035, 8), new THREE.MeshBasicMaterial({ color: 0x5a5048, transparent: true, opacity: 0.55 }));
+    const wx = sx * (0.045 + (k % 2) * 0.022), wy = -0.06 - Math.floor(k / 2) * 0.022;
+    wd.position.set(wx, wy, fz(wx, wy) - 0.003); wd.rotation.y = Math.PI; head.add(wd);
+  }
+  const lipZ = fz(0, -0.13) - 0.006;
+  const mouth = new THREE.Mesh(new THREE.SphereGeometry(0.06, 14, 10), std(0x1a0b0b, { roughness: 0.5 })); mouth.scale.set(1.3, 0.42, 0.45); mouth.position.set(0, -0.16, fz(0, -0.15) + 0.025); head.add(mouth);
   const tongue = new THREE.Mesh(new THREE.SphereGeometry(0.062, 16, 10), new THREE.MeshPhysicalMaterial({ color: 0xe57a86, roughness: 0.4, clearcoat: 0.8, clearcoatRoughness: 0.25 }));
-  tongue.material.color.setHex(0xff8a9c); tongue.scale.set(0.72, 0.34, 1.05); tongue.position.set(0, -0.2, fz(0, -0.15) - 0.012); tongue.rotation.x = 0.85; head.add(tongue);
+  tongue.material.color.setHex(0xe9798a); tongue.material.envMap = envTex; tongue.material.envMapIntensity = 0.6; tongue.scale.set(0.7, 0.32, 1.0); tongue.position.set(0, -0.2, fz(0, -0.15) - 0.012); tongue.rotation.x = 0.85; head.add(tongue);
   // Augen: dunkelbraun, glänzend (wie echte Welpenaugen), mit Lidrand
-  const mEyeBall = new THREE.MeshPhysicalMaterial({ color: 0x2a1208, roughness: 0.15, clearcoat: 1, clearcoatRoughness: 0.05 });
+  const mEyeBall = new THREE.MeshPhysicalMaterial({ color: 0x120804, roughness: 0.3, clearcoat: 0.6, clearcoatRoughness: 0.1, envMap: envTex, envMapIntensity: 0.2 });
   const eyes = [];
   for (const sx of [-1, 1]) {
     const ex = LAB ? 0.125 : 0.135, ey = LAB ? 0.06 : 0.035;
     const eye = new THREE.Group(); eye.position.set(sx * ex, ey, frontZ(headGeo, sx * ex, ey - 0.01, 0.02) + 0.008); if (LAB) eye.scale.setScalar(0.92); head.add(eye);
-    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.078, 20, 14), mEyeBall); ball.scale.set(1, 1, 0.72); eye.add(ball);
-    const front = new THREE.Mesh(new THREE.CircleGeometry(0.073, 32), new THREE.MeshBasicMaterial({ map: cuteEyeTex(sx), transparent: true }));
-    front.position.z = -0.0575; front.rotation.y = Math.PI; eye.add(front);
+    eye.scale.multiplyScalar(0.86); eye.scale.y *= 0.9;   // natürliche Größe, leicht mandelförmig
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.07, 20, 14), mEyeBall); ball.scale.set(1, 1, 0.72); eye.add(ball);
+    const front = new THREE.Mesh(eyeDomeGeo, new THREE.MeshPhysicalMaterial({ map: realEyeTex, roughness: 0.35, clearcoat: 0.6, clearcoatRoughness: 0.08, envMap: envTex, envMapIntensity: 0.22 }));
+    front.position.z = -0.05; front.rotation.y = Math.PI; eye.add(front);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.0665, 0.004, 6, 32), mDark); rim.position.z = -0.047; eye.add(rim);   // feiner dunkler Lidrand
+
     eyes.push(eye);
-    if (!LAB) { const blush = new THREE.Mesh(new THREE.CircleGeometry(0.052, 24), new THREE.MeshBasicMaterial({ color: 0xff8fa3, transparent: true, opacity: LAB ? 0.28 : 0.42, depthWrite: false }));
+    if (false) { const blush = new THREE.Mesh(new THREE.CircleGeometry(0.052, 24), new THREE.MeshBasicMaterial({ color: 0xff8fa3, transparent: true, opacity: LAB ? 0.28 : 0.42, depthWrite: false }));
     blush.scale.set(1.25, 0.8, 1); blush.position.set(sx * (LAB ? 0.17 : 0.19), -0.075, frontZ(headGeo, sx * (LAB ? 0.17 : 0.19), -0.075, 0.03) - 0.006); blush.rotation.y = Math.PI + sx * 0.35; head.add(blush); }
-    if (B.brows) { const brow = new THREE.Mesh(new THREE.SphereGeometry(0.05, 14, 10), std(0xf3ead9, { roughness: 1 }));
+    if (false) { const brow = new THREE.Mesh(new THREE.SphereGeometry(0.05, 14, 10), std(0xf3ead9, { roughness: 1 }));
     brow.scale.set(1.4, 0.45, 0.45); brow.position.set(sx * 0.14, 0.18, frontZ(headGeo, sx * 0.14, 0.18, 0.025) + 0.004); brow.rotation.z = -sx * 0.25; head.add(brow); }
   }
   // Ohren: Fell außen, innen rosa
