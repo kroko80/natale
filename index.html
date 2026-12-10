@@ -138,13 +138,18 @@
 
 
   /* Spiele-Ecke */
-  .tabs { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:14px; }
+  .tabs { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin-top:14px; }
   .tabs button { background:rgba(255,255,255,.12); color:#fff; padding:10px 4px 8px; font-size:24px; border-radius:16px; box-shadow:0 4px 0 rgba(0,0,0,.3); line-height:1.1; }
   .tabs button span { display:block; font-size:12px; margin-top:3px; }
   .tabs button.on { background:var(--gold); color:var(--ink); }
   .panel { display:none; margin-top:14px; }
   .panel.on { display:block; animation:pop .35s ease; }
   .ptitle { text-align:center; margin:0; font-size:22px; font-weight:900; color:var(--gold); }
+  .flcard { display:block; position:relative; margin-top:12px; border-radius:20px; overflow:hidden; box-shadow:0 10px 28px rgba(0,0,0,.45); border:3px solid var(--gold); text-decoration:none; }
+  .flcard img { display:block; width:100%; height:auto; }
+  .flcard .flplay { position:absolute; left:50%; bottom:14px; transform:translateX(-50%); white-space:nowrap; padding:11px 24px; border-radius:999px; font-weight:900; font-size:17px; box-shadow:0 5px 0 rgba(0,0,0,.35), 0 8px 18px rgba(0,0,0,.3); }
+  .fltext { text-align:center; margin:12px 6px 0; line-height:1.45; }
+  .fltext small { display:block; font-style:italic; color:#9fb6ff; }
   .ptitle small { display:block; font-size:14px; color:#9fb6ff; font-style:italic; font-weight:600; }
   .pbtns { display:flex; justify-content:center; gap:10px; margin-top:12px; flex-wrap:wrap; }
   /* Memory */
@@ -230,6 +235,7 @@
       <button data-t="memory">🧠<span>Memory</span></button>
       <button data-t="turm">🎁<span>Turm</span></button>
       <button data-t="quiz">❓<span>Quiz</span></button>
+      <button data-t="flitzer">🐕<span>Flitzer</span></button>
     </div>
     <div class="panel on" id="p-kekse">
     <h3 class="ptitle">Fang die Kekse!<small>Prendi i biscotti!</small></h3>
@@ -272,6 +278,13 @@
           <div class="rec" id="trec0"></div>
         </div>
       </div>
+    </div>
+
+    <div class="panel" id="p-flitzer">
+      <h3 class="ptitle">Hunde-Flitzer<small>Corri con i cani!</small></h3>
+      <a class="flcard" href="flitzer/"><img src="flitzer/vorschau.jpg" alt="Die drei Hunde mit Weihnachtsmützen" width="900" height="392"><span class="b-gold flplay">▶️ Spielen · Gioca!</span></a>
+      <p class="fltext">Lauf mit den drei Hunden von Graz über die Alpen bis nach Italien! Spring über Stämme, duck dich unter der Wäsche durch und weich den Katzen aus. 🎄<small>Corri con i cani fino in Italia: salta, abbassati e schiva i gatti!</small></p>
+      <div class="rec" id="flrec" style="text-align:center"></div>
     </div>
 
     <div class="panel" id="p-quiz">
@@ -556,6 +569,9 @@ document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{
   document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id==="p-"+b.dataset.t));
   SND.door();
 });
+
+/* ---------- Hunde-Flitzer (eigene Seite flitzer/) ---------- */
+(function(){ const r=getRec("natale_flitzer"); if(r) $("flrec").textContent="🏆 Dein Rekord: "+r+" Punkte · record: "+r+" punti"; })();
 
 /* ---------- Memory ---------- */
 (function memory(){
