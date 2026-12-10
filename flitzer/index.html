@@ -27,6 +27,20 @@
     justify-content: flex-start; text-align: center; background: radial-gradient(ellipse at center, rgba(20,40,60,.35), rgba(10,20,30,.75)); overflow-y: auto; padding: 20px; box-sizing: border-box; }
   .screen > :first-child { margin-top: auto; } .screen > :last-child { margin-bottom: auto; }   /* mittig, aber oben scrollbar */
   .help .touch { display: none; }
+  .who { display: block; font-weight: 700; font-size: 14px; margin-top: 6px; }
+  .who input { font: 700 16px -apple-system, Helvetica, sans-serif; padding: 6px 10px; border-radius: 10px; border: 2px solid rgba(255,255,255,.7); width: 150px; margin-left: 6px; text-align: center; }
+  #musicBtn { position: fixed; bottom: max(14px, env(safe-area-inset-bottom)); right: 58px; font-size: 22px; background: none; border: none; padding: 6px; box-shadow: none; opacity: .8; }
+  #musicBtn.off { opacity: .3; }
+  #barkBtn { position: fixed; left: 16px; bottom: max(16px, env(safe-area-inset-bottom)); width: 78px; height: 78px; border-radius: 50%; padding: 0; overflow: hidden;
+    background: rgba(40,40,60,.55); border: 3px solid rgba(255,255,255,.7); box-shadow: 0 4px 14px rgba(0,0,0,.35); }
+  #barkBtn.ready { background: linear-gradient(#ffb43a, #f0861c); border-color: #fff; }
+  #barkBtn i { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,.35); }
+  #barkBtn span { position: relative; font-size: 30px; line-height: 1; display: flex; flex-direction: column; align-items: center; }
+  #barkBtn b { font-size: 13px; margin-top: 2px; }
+  #woof { position: fixed; left: 50%; top: 38%; transform: translate(-50%, -50%) scale(.3); font: 900 54px "Avenir Next", -apple-system, sans-serif; color: #fff;
+    text-shadow: 0 4px 0 #c76a12, 0 0 20px rgba(0,0,0,.4); opacity: 0; pointer-events: none; }
+  #woof.pop { animation: woof .7s ease-out; }
+  @keyframes woof { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.3) rotate(-8deg); } 25% { opacity: 1; transform: translate(-50%, -50%) scale(1.15) rotate(4deg); } 100% { opacity: 0; transform: translate(-50%, -80%) scale(1) rotate(0); } }
   .sub small, h1 small.it, h2 small.it { display: block; font-size: 14px; font-style: italic; opacity: .9; text-shadow: 0 1px 3px rgba(0,0,0,.5); margin-top: 4px; }
   h1 small.it { font-size: 22px; } h2 small.it { font-size: 16px; }
   .back { position: absolute; left: 14px; top: max(12px, env(safe-area-inset-top)); color: #fff; text-decoration: none; font-weight: 800; font-size: 14px; background: rgba(0,0,0,.3); padding: 6px 12px; border-radius: 10px; }
@@ -98,9 +112,9 @@
   <button id="btnStart">Los geht's! · Via! 🐾</button>
   <div class="row"><button class="sec" id="btnShop1">🐶 Hund &amp; Mütze · Cane e cappello</button></div>
   <div class="help" id="help">
-    <span class="kb">⬅️ ➡️ oder A / D: Spur wechseln · ⬆️ / W / Leertaste: springen · ⬇️ / S: Platz (ducken) · P: Pause<br>
+    <span class="kb">⬅️ ➡️ oder A / D: Spur wechseln · ⬆️ / W / Leertaste: springen · ⬇️ / S: Platz (ducken) · B / 🐶-Knopf: Wuff! · P: Pause<br>
     Am Handy: wischen nach links, rechts, oben oder unten<br></span>
-    <span class="touch">Wischen: ⬅️ ➡️ Spur · ⬆️ springen · ⬇️ Platz<br><i>Scorri: ⬅️ ➡️ corsia · ⬆️ salta · ⬇️ a cuccia</i><br></span>
+    <span class="touch">Wischen: ⬅️ ➡️ Spur · ⬆️ springen · ⬇️ Platz<br><i>Scorri: ⬅️ ➡️ corsia · ⬆️ salta · ⬇️ a cuccia</i><br>🐶 Wuff-Knopf verscheucht Katzen · <i>il bau spaventa i gatti</i><br></span>
     🦺 Schutzweste · 👃 Spürnase (Knochen fliegen zu dir) · 🌭 doppelte Knochen · 🔴 Roter Ball · 🐈 Katze: ausweichen oder springen
   </div>
   <div class="missions" id="misStart"></div>
@@ -129,12 +143,16 @@
 
 <div id="shop" class="screen split hidden">
   <div class="top"><h2>Hund &amp; Mütze <small class="it">Cane e cappello</small></h2>
-  <div class="gold" id="shopGold"></div></div>
+  <div class="gold" id="shopGold"></div>
+  <label class="who">✏️ Wer spielt? · Chi gioca? <input id="playerName" maxlength="14" placeholder="Name · nome" autocomplete="off"></label></div>
   <div class="bottom"><div id="shopList"></div>
   <div class="row"><button id="btnShopBack">Fertig · Fatto</button></div></div>
 </div>
 
-<button id="mute" title="Ton an/aus">🔊</button>
+<button id="mute" title="Geräusche an/aus">🔊</button>
+<button id="musicBtn" title="Musik an/aus">🎵</button>
+<button id="barkBtn" class="hidden" title="Wuff! (Taste B)"><i id="barkFill"></i><span>🐶<b>Wuff!</b></span></button>
+<div id="woof">WUFF!</div>
 <audio id="music" src="../jingle.mp3" loop preload="none"></audio>
 
 <script type="module">
@@ -384,6 +402,30 @@ for (let i = 0; i < SEGS; i++) {
   s.position.z = WRAP_Z - SEG_L / 2 - i * SEG_L;
   scene.add(s); segments.push(s);
 }
+// Weihnachtsmann fliegt ab und zu mit Schlitten und Rentieren über den Himmel
+const sleigh = (() => {
+  const g = new THREE.Group();
+  const mRed = std(0xc8282c, { roughness: 0.5 }), mGold = std(0xffc83d, { metalness: 0.8, roughness: 0.3 }), mBrown = std(0x7a4a24);
+  const sb = box(1.6, 0.6, 0.8, mRed); sb.position.y = 0.4; g.add(sb);
+  const back = box(0.3, 0.6, 0.8, mRed); back.position.set(-0.7, 0.85, 0); g.add(back);
+  for (const sz of [-0.35, 0.35]) { const run = box(2.1, 0.06, 0.06, mGold); run.position.set(0.1, 0, sz); g.add(run); const tip = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.03, 6, 12, Math.PI), mGold); tip.position.set(1.15, 0.16, sz); tip.rotation.z = -Math.PI / 2; g.add(tip); }
+  const santa = ball(0.32, mRed, 12); santa.position.set(-0.2, 0.95, 0); g.add(santa);
+  const face = ball(0.17, std(0xf2c8a8), 10); face.position.set(-0.1, 1.38, 0); g.add(face);
+  const beard = ball(0.17, M.white, 10); beard.position.set(0.02, 1.28, 0); beard.scale.set(0.8, 1, 1); g.add(beard);
+  const hat = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.36, 12), mRed); hat.position.set(-0.12, 1.65, 0); hat.rotation.z = 0.4; g.add(hat);
+  const sack = ball(0.3, mBrown, 10); sack.position.set(-0.6, 1.0, 0.1); g.add(sack);
+  for (let r = 0; r < 4; r++) {   // Rentiere (das erste mit roter Nase)
+    const d = new THREE.Group(); d.position.set(2.0 + (r >> 1) * 1.5, 0.5, (r % 2 ? 0.45 : -0.45)); g.add(d);
+    const b = box(0.9, 0.38, 0.32, mBrown); d.add(b);
+    const h = box(0.3, 0.3, 0.24, mBrown); h.position.set(0.55, 0.32, 0); d.add(h);
+    if (r === 0) { const n = ball(0.07, new THREE.MeshStandardMaterial({ color: 0xff2020, emissive: 0xff1010, emissiveIntensity: 1 }), 8); n.position.set(0.72, 0.3, 0); d.add(n); }
+    for (const lx of [-0.3, 0.3]) { const l = box(0.08, 0.4, 0.08, mBrown); l.position.set(lx, -0.35, 0); l.rotation.z = lx > 0 ? -0.6 : 0.6; d.add(l); }
+    for (const az of [-0.08, 0.08]) { const a = cyl(0.02, 0.025, 0.3, std(0xd8c08a), 5); a.position.set(0.5, 0.6, az); a.rotation.z = -0.3; d.add(a); }
+  }
+  g.scale.setScalar(1.8); g.visible = false; scene.add(g);
+  return g;
+})();
+let sleighT = 18, sleighX = 0;
 // Schneefall (Winterwald)
 const FLAKES = 600, flakeGeo = new THREE.BufferGeometry(), flakePos = new Float32Array(FLAKES * 3);
 for (let i = 0; i < FLAKES; i++) { flakePos[i * 3] = rnd(-16, 16); flakePos[i * 3 + 1] = rnd(0, 12); flakePos[i * 3 + 2] = rnd(-90, 12); }
@@ -420,12 +462,27 @@ const BREEDS = {
   kleinspitz: { name: 'Kleinspitz', note: 'orange und flauschig · arancione', S: 0.9, G1: 0xd98a3c, GT: 0xe8a258, CR: 0xf7dfb6, MK: 0xcf7f34, GD: 0xb86c2a, TM: 0xeeb878, brows: false },
   labrador:   { name: 'Labrador', note: 'schwarz, graue Schnauze · nero', S: 1.15, G1: 0x1f1e1d, GT: 0x292725, CR: 0x1f1e1d, MK: 0x1f1e1d, GD: 0x181716, MZ: 0x7c7872, lab: true },
 };
+// Advents-Schrank: jedes Teil ab einem Tag im Dezember (Testdatum: ?t=2026-12-16T10:00)
+const qsT = new URLSearchParams(location.search).get('t');
+const NOW = qsT ? new Date(qsT + '+01:00') : new Date();
+const todayDec = (() => { const d = new Date(NOW.toLocaleString('en-US', { timeZone: 'Europe/Vienna' })); return d.getFullYear() > 2026 || d.getMonth() === 0 ? 99 : d.getMonth() === 11 ? d.getDate() : 0; })();
+const ADVENT = [
+  { id: 'geweih', cat: 'hat', name: 'Rentiergeweih & rote Nase', note: 'corna da renna', day: 10, color: 0x8a5a2b },
+  { id: 'streifen', cat: 'scarf', name: 'Gestreifter Schal', note: 'sciarpa a righe', day: 12, color: 0xd8282c },
+  { id: 'elf', cat: 'hat', name: 'Elfenmütze', note: 'cappello da elfo', day: 14, color: 0x2e8a4a },
+  { id: 'gloeckchen', cat: 'scarf', name: 'Glöckchen-Halsband', note: 'collare con campanello', day: 16, color: 0xffc83d },
+  { id: 'lichter', cat: 'scarf', name: 'Lichterkette', note: 'lucine di Natale', day: 19, color: 0x58e070 },
+  { id: 'schein', cat: 'hat', name: 'Heiligenschein', note: 'aureola · Vigilia', day: 24, color: 0xffe27a },
+];
+const PACKOPT = [ { id: 'mit', name: 'Alle drei laufen mit', note: 'tutti e tre insieme', price: 0, color: 0x8f9298 }, { id: 'allein', name: 'Allein laufen', note: 'da solo', price: 0, color: 0x555555 } ];
 const DOGLIST = Object.entries(BREEDS).map(([id, b]) => ({ id, name: b.name, note: b.note, price: 0, color: b.G1 === 0x1f1e1d ? 0x333333 : b.G1 }));
 const LS = (k, d) => { try { const v = localStorage.getItem('flitzer-' + k); return v === null ? d : JSON.parse(v); } catch { return d; } };
 const SS = (k, v) => { try { localStorage.setItem('flitzer-' + k, JSON.stringify(v)); } catch {} };
 let bones = LS('bones', 0);
 let owned = LS('owned', ['navy', 'rot', 'santa', 'keine']);
-let equip = LS('equip', { dog: 'wolfsspitz', scarf: 'rot', hat: 'santa', glasses: 'keine' });
+let equip = LS('equip', { dog: 'wolfsspitz', scarf: 'rot', hat: 'santa', glasses: 'keine', pack: 'mit' });
+if (!equip.pack) equip.pack = 'mit';
+for (const a of ADVENT) if (equip[a.cat] === a.id && a.day > todayDec) equip[a.cat] = a.cat === 'hat' ? 'santa' : 'rot';   // noch nicht freigeschaltet
 if (!BREEDS[equip.dog]) equip.dog = 'wolfsspitz';
 
 // --- Fell aus mehreren Schichten ("Shell-Fell"): jede Schicht etwas größer und lückiger ---
@@ -550,9 +607,10 @@ function furShellMaterial(i, len, density) {
 const furBaseMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 });
 furBaseMat.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb *= 0.72;'); };
 furBaseMat.customProgramCacheKey = () => 'hundefellbasis';
+let furLowQ = false;   // Begleithunde: halb so viele Fellschichten (schneller am Handy)
 function furMesh(geo, parent, len = 0.055, density = 150) {
-  const m = new THREE.Mesh(geo, furBaseMat); m.castShadow = true; parent.add(m);
-  for (let i = 1; i <= FUR_SHELLS; i++) m.add(new THREE.Mesh(geo, furShellMaterial(i, len, density)));
+  const m = new THREE.Mesh(geo, furBaseMat); m.castShadow = !furLowQ; parent.add(m);
+  for (let i = furLowQ ? 2 : 1; i <= FUR_SHELLS; i += furLowQ ? 2 : 1) m.add(new THREE.Mesh(geo, furShellMaterial(i, len, density)));
   return m;
 }
 function solidColor(geo, hex) {
@@ -563,15 +621,16 @@ function solidColor(geo, hex) {
 
 const dogRoot = new THREE.Group(); scene.add(dogRoot);
 let dog = null;
-function buildDog() {
-  dogRoot.clear();
-  const B = BREEDS[equip.dog] || BREEDS.wolfsspitz, LAB = !!B.lab;
+function buildDogInto(target, eq, lowQ = false) {
+  target.clear(); furLowQ = lowQ;
+  const B = BREEDS[eq.dog] || BREEDS.wolfsspitz, LAB = !!B.lab;
+  const extra = {};
   const S = B.S;
-  const root = new THREE.Group(); root.scale.setScalar(S); dogRoot.add(root);
+  const root = new THREE.Group(); root.scale.setScalar(S); target.add(root);
   const body = new THREE.Group(); root.add(body);
   const L = LAB ? 0.4 : 0.3, by = L + 0.3;
   const G1 = B.G1, GT = B.GT, CR = B.CR, MK = B.MK, GD = B.GD, MZ = B.MZ;
-  const scarf = SCARVES.find(i => i.id === equip.scarf) || SCARVES[0];
+  const scarf = SCARVES.find(i => i.id === eq.scarf) || { id: 'keins', color: 0 };
 
   // Rumpf: ein durchgehender Körper (Rücken grau, Brust/Bauch creme)
   if (LAB) furMesh(blobGeometry([   // Labrador: schlank, kurzes glänzendes Fell
@@ -687,23 +746,66 @@ function buildDog() {
   for (const sx of [-1, 1]) { const flap = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.15, 6), mScarf); flap.position.set(sx * 0.05, by + 0.32, -0.11); flap.rotation.set(-0.6, 0, sx * 0.6); body.add(flap); }
   }
 
+  // Advents-Schals
+  const neckY = by + (LAB ? 0.22 : 0.26), neckZ = LAB ? -0.43 : -0.38;
+  if (eq.scarf === 'streifen') {
+    const stripe = canvasTex(256, 32, (g, w, h) => { for (let i = 0; i < 16; i++) { g.fillStyle = i % 2 ? '#f4f0e8' : '#c8282c'; g.fillRect(i * 16, 0, 16, h); } });
+    stripe.wrapS = THREE.RepeatWrapping; stripe.repeat.set(3, 1);
+    const mS = std(0xffffff, { map: stripe, roughness: 0.9 });
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(LAB ? 0.23 : 0.28, 0.07, 10, 32), mS); ring.position.set(0, neckY, neckZ); ring.rotation.x = Math.PI / 2 - 0.45; body.add(ring);
+    const end = box(0.11, 0.34, 0.05, mS); end.position.set(0.13, neckY - 0.2, neckZ - 0.25); end.rotation.set(0.35, 0, 0.12); body.add(end);
+    const fr = box(0.11, 0.04, 0.05, std(0xf4f0e8)); fr.position.set(0.15, neckY - 0.38, neckZ - 0.31); fr.rotation.set(0.35, 0, 0.12); body.add(fr);
+  } else if (eq.scarf === 'gloeckchen') {
+    const col = new THREE.Mesh(new THREE.TorusGeometry(LAB ? 0.23 : 0.29, 0.042, 8, 28), std(0xb8181e, { roughness: 0.5 })); col.position.set(0, neckY, neckZ); col.rotation.x = Math.PI / 2 - 0.5; body.add(col);
+    const mB = std(0xffc83d, { metalness: 1, roughness: 0.25, emissive: 0x3a2400 });
+    const bell = new THREE.Mesh(new THREE.SphereGeometry(0.078, 16, 12), mB); bell.position.set(0, neckY - 0.17, neckZ - (LAB ? 0.27 : 0.35)); body.add(bell);
+    const slot = box(0.09, 0.014, 0.02, std(0x1a1206)); slot.position.set(0, neckY - 0.19, neckZ - (LAB ? 0.345 : 0.425)); body.add(slot);
+    const loop = new THREE.Mesh(new THREE.TorusGeometry(0.022, 0.009, 6, 12), mB); loop.position.set(0, neckY - 0.085, neckZ - (LAB ? 0.25 : 0.33)); body.add(loop);
+    extra.bell = bell;
+  } else if (eq.scarf === 'lichter') {
+    const wire = new THREE.Mesh(new THREE.TorusGeometry(LAB ? 0.24 : 0.31, 0.012, 6, 40), std(0x1d4a24)); wire.position.set(0, neckY, neckZ); wire.rotation.x = Math.PI / 2 - 0.45; body.add(wire);
+    extra.bulbs = [];
+    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2, R = LAB ? 0.24 : 0.31;
+      const bu = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), XMAS_LIGHTS[i % 5]); bu.scale.y = 1.4;
+      const v = new THREE.Vector3(Math.cos(a) * R, Math.sin(a) * R, 0.0).applyAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2 - 0.45);
+      bu.position.set(v.x, neckY + v.y - 0.03, neckZ + v.z); body.add(bu); extra.bulbs.push(bu); }
+  }
   // Mützen und Brille (wie vorher)
   const hatG = new THREE.Group(); hatG.position.set(0, LAB ? 0.24 : 0.3, 0.03); if (LAB) hatG.scale.setScalar(0.85); head.add(hatG);
-  if (equip.hat === 'bommel') {
+  if (eq.hat === 'bommel') {
     const cap = new THREE.Mesh(new THREE.SphereGeometry(0.25, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), std(0xd23a3a)); hatG.add(cap);
     const brim = new THREE.Mesh(new THREE.TorusGeometry(0.245, 0.055, 8, 24), std(0xf4f0e8)); brim.rotation.x = Math.PI / 2; hatG.add(brim);
     fluff(hatG, 0.08, 0xf4f0e8, [0, 0.27, 0], [1, 1, 1], 10);
-  } else if (equip.hat === 'santa') {
+  } else if (eq.hat === 'santa') {
     const cone = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.5, 16), std(0xc81e24)); cone.position.set(0, 0.24, 0.05); cone.rotation.x = 0.35; hatG.add(cone);
     const brim = new THREE.Mesh(new THREE.TorusGeometry(0.235, 0.06, 8, 24), std(0xf4f0e8)); brim.rotation.x = Math.PI / 2; hatG.add(brim);
     fluff(hatG, 0.07, 0xf4f0e8, [0, 0.46, 0.14], [1, 1, 1], 10);
-  } else if (equip.hat === 'krone') {
+  } else if (eq.hat === 'krone') {
     const mGold = std(0xffc83d, { metalness: 1, roughness: 0.25, emissive: 0x4a2f00 });
     const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.12, 20, 1, true), mGold); ring.position.y = 0.04; ring.material.side = THREE.DoubleSide; hatG.add(ring);
     for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; const sp = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.1, 6), mGold); sp.position.set(Math.sin(a) * 0.17, 0.15, Math.cos(a) * 0.17); hatG.add(sp);
       const gem = new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 6), std(0xd0203a, { roughness: 0.2 })); gem.position.set(Math.sin(a) * 0.175, 0.05, Math.cos(a) * 0.175); hatG.add(gem); }
   }
-  if (equip.glasses === 'sonne') {
+  if (eq.hat === 'geweih') {   // Rentier: Geweih + leuchtend rote Nase
+    const mA = std(0x8a5a2b, { roughness: 0.8 });
+    for (const sx of [-1, 1]) {
+      const an = new THREE.Group(); an.position.set(sx * 0.12, 0.02, 0.02); an.rotation.z = -sx * 0.35; hatG.add(an);
+      const main = cyl(0.028, 0.035, 0.34, mA, 8); main.position.y = 0.17; an.add(main);
+      for (const [hy, ang, len] of [[0.12, 0.9, 0.14], [0.22, 0.8, 0.12], [0.3, -0.7, 0.1]]) { const t = cyl(0.018, 0.024, len, mA, 6); t.position.set(-sx * Math.sin(ang) * len / 2 * -1, hy + Math.cos(Math.abs(ang)) * len / 2, 0); t.rotation.z = sx * ang; an.add(t); }
+    }
+    const rn = new THREE.Mesh(new THREE.SphereGeometry(0.068, 18, 12), new THREE.MeshStandardMaterial({ color: 0xe0141a, emissive: 0xff1010, emissiveIntensity: 0.8, roughness: 0.3 }));
+    rn.position.copy(nose.position); rn.position.z -= 0.012; head.add(rn); nose.visible = false; extra.redNose = rn;
+  } else if (eq.hat === 'elf') {
+    const mE = std(0x2e8a4a, { roughness: 0.8 });
+    const c1 = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.23, 0.3, 16), mE); c1.position.y = 0.15; hatG.add(c1);
+    const c2 = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.34, 16), mE); c2.position.set(0, 0.36, 0.1); c2.rotation.x = 0.8; hatG.add(c2);
+    const brim = new THREE.Mesh(new THREE.TorusGeometry(0.235, 0.05, 8, 24), std(0xc8282c)); brim.rotation.x = Math.PI / 2; hatG.add(brim);
+    const eb = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 8), std(0xffc83d, { metalness: 1, roughness: 0.25 })); eb.position.set(0, 0.45, 0.25); hatG.add(eb);
+  } else if (eq.hat === 'schein') {
+    const halo = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.025, 10, 32), new THREE.MeshStandardMaterial({ color: 0xffe27a, emissive: 0xffd040, emissiveIntensity: 0.9 }));
+    halo.rotation.x = Math.PI / 2; halo.position.y = 0.2; hatG.add(halo); extra.halo = halo; extra.haloY = 0.2;
+  }
+  if (eq.glasses === 'sonne') {
     const mG = std(0x0c0c0e, { metalness: 0.6, roughness: 0.15 });
     const gz = eyes[0].position.z - 0.07, gy = eyes[0].position.y + 0.01, gx = Math.abs(eyes[0].position.x) + 0.01;
     for (const sx of [-1, 1]) { const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.02, 20), mG); lens.rotation.x = Math.PI / 2; lens.position.set(sx * gx, gy, gz); head.add(lens); }
@@ -713,11 +815,22 @@ function buildDog() {
 
   // weicher Kontaktschatten + Schutzblase (der echte Schatten kommt von der Sonne)
   const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.5, 24), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.18, depthWrite: false }));
-  shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.02; dogRoot.add(shadow);
+  shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.02; target.add(shadow);
   const bubble = new THREE.Mesh(new THREE.SphereGeometry(1.05, 24, 16),
     new THREE.MeshStandardMaterial({ color: 0xffb340, emissive: 0xff8a1a, emissiveIntensity: 0.5, transparent: true, opacity: 0.22, depthWrite: false }));
-  bubble.position.y = 0.85; bubble.scale.set(1, 1, 1.15); bubble.visible = false; dogRoot.add(bubble);
-  dog = { root, body, legs, tail, ears, head, headY: head.position.y, eyes, tongue, shadow, bubble, by: by * S, L: L * S, top: (by + 0.9) * S };
+  bubble.position.y = 0.85; bubble.scale.set(1, 1, 1.15); bubble.visible = false; target.add(bubble);
+  furLowQ = false;
+  return { root, body, legs, tail, ears, head, headY: head.position.y, eyes, tongue, shadow, bubble, by: by * S, L: L * S, top: (by + 0.9) * S, extra };
+}
+// Rudel: die anderen zwei Hunde laufen am Wegrand mit
+const packRoots = [new THREE.Group(), new THREE.Group()]; packRoots.forEach(r => scene.add(r));
+let pack = [];
+function buildDog() {
+  dog = buildDogInto(dogRoot, equip, false);
+  const others = Object.keys(BREEDS).filter(k => k !== equip.dog);
+  pack = others.map((id, i) => ({ id, side: i === 0 ? -1 : 1, x: (i === 0 ? -1 : 1) * 1.4, y: 0, vy: 0, slide: 0, phase: i * 1.7,
+    d: buildDogInto(packRoots[i], { dog: id, scarf: 'rot', hat: 'santa', glasses: 'keine' }, true) }));
+  packRoots.forEach(r => r.visible = equip.pack !== 'allein');
 }
 buildDog();
 
@@ -774,6 +887,16 @@ function makeObstacle(type, lane) {
   Object.assign(g.userData, { type, lane, ...info });
   scene.add(g); obstacles.push(g); return g;
 }
+const giftBox = (() => { const g = new THREE.Group();
+  const b = box(0.5, 0.42, 0.5, std(0xc8282c, { roughness: 0.5 })); g.add(b);
+  const mR = std(0xffd23a, { metalness: 0.6, roughness: 0.3 });
+  const r1 = box(0.52, 0.44, 0.09, mR); g.add(r1); const r2 = box(0.09, 0.44, 0.52, mR); g.add(r2);
+  for (const sx of [-1, 1]) { const bow = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.025, 6, 14), mR); bow.position.set(sx * 0.07, 0.27, 0); bow.rotation.y = Math.PI / 2; bow.rotation.x = sx * 0.5; g.add(bow); }
+  return g; })();
+function makeGift(lane, z, y = 0.7) {
+  const c = giftBox.clone(); c.position.set(LANES[lane], y, z); c.userData = { gift: true };
+  scene.add(c); coins.push(c);
+}
 function makeCoin(lane, z, y = 0.75) {
   const c = new THREE.Mesh(boneGeo, M.bone);
   c.position.set(LANES[lane], y, z); c.rotation.z = 0.25;
@@ -829,6 +952,15 @@ function spawnCat() {
   c.g.userData = { vx: (target - startX) / T, phase: rnd(0, 6), counted: false, meowed: false, c };
   scene.add(c.g); cats.push(c.g);
 }
+let barkCd = 0;
+function bark() {   // Wuff! verscheucht Katzen vor dem Hund
+  if (state !== 'run' || barkCd > 0) return;
+  barkCd = 4; dog.barkT = 0.5; packAct('bark'); wuff(0.9);
+  showWoof();
+  for (const cg of cats) { const cu = cg.userData;
+    if (!cu.counted && cg.position.z > -32 && cg.position.z < 1) { cu.vx = (cg.position.x >= x ? 1 : -1) * 15; cu.counted = true; cu.fled = true; runStats.cats++; runStats.barks++; setTimeout(meow, 150); } }
+}
+function showWoof() { const w = document.getElementById('woof'); w.classList.remove('pop'); void w.offsetWidth; w.classList.add('pop'); }
 function meow() { beep(620, 900, 0.14, 'triangle', 0.06); beep(900, 520, 0.22, 'triangle', 0.06, 0.13); }
 function clearWorld() { for (const a of [obstacles, coins, items, cats]) { for (const o of a) scene.remove(o); a.length = 0; } }
 
@@ -856,7 +988,8 @@ function spawnRow() {
     const under = freeObs && freeObs.userData.type === 'bar';
     for (let i = 0; i < 6; i++) {
       const t = (i - 2.5) / 2.5;
-      makeCoin(free, SPAWN_Z + 6 - i * 2.2, under ? 0.4 : over ? 0.75 + 1.3 * (1 - t * t) : 0.75);
+      const cy = under ? 0.4 : over ? 0.75 + 1.3 * (1 - t * t) : 0.75;
+      if (i === 5 && Math.random() < 0.16) makeGift(free, SPAWN_Z + 6 - i * 2.2, cy); else makeCoin(free, SPAWN_Z + 6 - i * 2.2, cy);
     }
   }
 }
@@ -864,9 +997,18 @@ function spawnRow() {
 // ================= Funken / Konfetti =================
 const sparkGeo = new THREE.BoxGeometry(0.08, 0.08, 0.08);
 const sparks = [];
-for (let i = 0; i < 70; i++) {
+for (let i = 0; i < 140; i++) {
   const m = new THREE.Mesh(sparkGeo, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true }));
   m.visible = false; m.userData = { v: new THREE.Vector3(), life: 0 }; scene.add(m); sparks.push(m);
+}
+function fireworks() {   // Feuerwerk über dem Weg
+  const cols = [0xff3b3b, 0xffd23a, 0x3bb8ff, 0x58e070, 0xff7ad9, 0xffffff];
+  for (let k = 0; k < 6; k++) setTimeout(() => {
+    const p = new THREE.Vector3(rnd(-4, 4), rnd(4, 7), rnd(-14, -6));
+    for (let j = 0; j < 2; j++) burst(p, cols[(k + j) % 6], 9);
+    beep(rnd(180, 260), 60, 0.35, 'sawtooth', 0.05);
+  }, k * 220);
+  beep(523, 1046, 0.3, 'triangle', 0.07); beep(659, 1318, 0.3, 'triangle', 0.06, 0.15); beep(784, 1568, 0.4, 'triangle', 0.06, 0.3);
 }
 function burst(pos, color = 0xfff2c0, n = 8) {
   let k = 0;
@@ -883,8 +1025,11 @@ let actx = null, muted = LS('mute', false);
 const muteBtn = document.getElementById('mute');
 muteBtn.textContent = muted ? '🔇' : '🔊';
 const music = document.getElementById('music'); music.volume = 0.35;
-function musicOn() { if (!muted) music.play().catch(() => {}); }
-muteBtn.onclick = (e) => { e.stopPropagation(); muted = !muted; SS('mute', muted); muteBtn.textContent = muted ? '🔇' : '🔊'; if (muted) music.pause(); else musicOn(); };
+let musicOff = LS('musicoff', false);
+const musicBtn = document.getElementById('musicBtn'); musicBtn.classList.toggle('off', musicOff);
+function musicOn() { if (!musicOff) music.play().catch(() => {}); }
+muteBtn.onclick = (e) => { e.stopPropagation(); muted = !muted; SS('mute', muted); muteBtn.textContent = muted ? '🔇' : '🔊'; };
+musicBtn.onclick = (e) => { e.stopPropagation(); musicOff = !musicOff; SS('musicoff', musicOff); musicBtn.classList.toggle('off', musicOff); if (musicOff) music.pause(); else musicOn(); };
 function beep(f1, f2, dur, type = 'square', vol = 0.06, delay = 0) {
   if (muted) return;
   try {
@@ -917,13 +1062,15 @@ const MISSIONS = {
   cats:   { t: n => `Lass ${n} ${n > 1 ? 'Katzen' : 'Katze'} vorbeiflitzen`, it: n => `Lascia passare ${n} ${n > 1 ? 'gatti' : 'gatto'}`, tiers: [1, 3, 5, 8] },
   extras: { t: n => `Schnapp dir ${n} ${n > 1 ? 'Extras' : 'Extra'} in einem Lauf`, it: n => `Prendi ${n} bonus`, tiers: [1, 2, 3, 5] },
   zone:   { t: n => n <= 4 ? `Erreiche ${['den Park', 'die Alpen', 'den Wald', 'Italien'][n - 1]}` : `Schaff ${n + 1} Abschnitte in einem Lauf`, it: n => n <= 4 ? `Arriva ${['al parco', 'sulle Alpi', 'nel bosco', 'in Italia'][n - 1]}` : `Supera ${n + 1} tappe`, tiers: [1, 2, 3, 4] },
+  gifts:  { t: n => `Sammle ${n} ${n > 1 ? 'Geschenke' : 'Geschenk'} in einem Lauf`, it: n => `Raccogli ${n} ${n > 1 ? 'regali' : 'regalo'}`, tiers: [1, 3, 6] },
+  barks:  { t: n => `Verscheuch ${n} ${n > 1 ? 'Katzen' : 'Katze'} mit Wuff`, it: n => `Spaventa ${n} ${n > 1 ? 'gatti' : 'gatto'} con un bau`, tiers: [1, 3, 6] },
   knocks: { t: n => `Remple mit dem roten Ball ${n} Hindernisse weg`, it: n => `Abbatti ${n} ostacoli con la palla`, tiers: [2, 5, 9] },
 };
-let mActive = LS('mactive', ['bones', 'jumps', 'zone']), mTier = LS('mtier', {}), mRot = LS('mrot', 0);
+let mActive = LS('mactive', ['bones', 'barks', 'gifts']), mTier = LS('mtier', {}), mRot = LS('mrot', 0);
 mActive = mActive.filter(id => MISSIONS[id]); while (mActive.length < 3) mActive.push(Object.keys(MISSIONS).find(k => !mActive.includes(k)));
 const mTarget = id => { const tr = MISSIONS[id].tiers, t = mTier[id] || 0; return t < tr.length ? tr[t] : Math.round(tr[tr.length - 1] * (1 + 0.5 * (t - tr.length + 1))); };
 const mReward = id => 25 + 15 * Math.min(8, mTier[id] || 0);
-const runStats = { bones: 0, dist: 0, jumps: 0, ducks: 0, cats: 0, extras: 0, zone: 0, knocks: 0 };
+const runStats = { bones: 0, dist: 0, jumps: 0, ducks: 0, cats: 0, extras: 0, zone: 0, knocks: 0, gifts: 0, barks: 0 };
 let mFresh = new Set(), mDoneRun = [];
 function checkMissions() {
   runStats.bones = coinCount; runStats.dist = Math.floor(dist); runStats.zone = zoneIdx;
@@ -953,27 +1100,58 @@ function renderMissions(el, withProgress) {
 }
 
 const $ = id => document.getElementById(id);
+if (!location.hostname.endsWith('github.io')) { const bk = document.querySelector('.back'); if (bk) bk.textContent = '⬅ Spiele'; }   // auf dem eigenen Server
+const barkBtn = $('barkBtn'), barkFill = $('barkFill');
+let playerName = LS('name', '');
+const nameIn = $('playerName'); nameIn.value = playerName;
+nameIn.addEventListener('input', () => { playerName = nameIn.value.trim().slice(0, 14); SS('name', playerName); });
+nameIn.addEventListener('keydown', e => e.stopPropagation());   // Tippen startet nicht das Spiel
+barkBtn.addEventListener('touchstart', e => { e.stopPropagation(); }, { passive: true });
+barkBtn.onclick = (e) => { e.stopPropagation(); bark(); };
 const shopEl = $('shop'), hud = $('hud'), scoreEl = $('score'), coinsEl = $('coins'), powersEl = $('powers'), zoneEl = $('zone');
 const score = () => Math.floor(dist) + coinCount * 10;
 
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function renderBoard(el, highlight = -1) {
   if (!board.length) { el.innerHTML = ''; return; }
   el.innerHTML = '<b>🏆 Bestenliste</b><ol>' + board.map((e, i) =>
-    `<li${i === highlight ? ' style="color:#ffcf3a;font-weight:800"' : ''}>${e.s} Punkte${e.dog ? ' · ' + e.dog : ''}${e.d ? ' · ' + e.d : ''}</li>`).join('') + '</ol>';
+    `<li${i === highlight ? ' style="color:#ffcf3a;font-weight:800"' : ''}>${e.who ? esc(e.who) + ': ' : ''}${e.s} Punkte${e.dog ? ' · ' + e.dog : ''}${e.d ? ' · ' + e.d : ''}</li>`).join('') + '</ol>';
 }
 renderBoard($('boardStart'));
 renderMissions($('misStart'), false);
 if (board.length) $('help').classList.add('hidden');      // Hilfe nur, bis zum ersten Lauf
 
 let zoneTimer = null;
-function announce(title, sub) {
-  zoneEl.innerHTML = `<small>${sub}</small>${title}`;
-  zoneEl.style.opacity = 1; clearTimeout(zoneTimer);
-  zoneTimer = setTimeout(() => zoneEl.style.opacity = 0, 2200);
+const annQ = []; let annBusy = false;   // Einblendungen nacheinander zeigen, nicht überschreiben
+function announce(title, sub) { annQ.push([title, sub]); while (annQ.length > 3) annQ.shift(); if (!annBusy) nextAnn(); }
+function nextAnn() {
+  const it = annQ.shift(); if (!it) { annBusy = false; return; }
+  annBusy = true; zoneEl.innerHTML = `<small>${it[1]}</small>${it[0]}`; zoneEl.style.opacity = 1; clearTimeout(zoneTimer);
+  zoneTimer = setTimeout(() => { zoneEl.style.opacity = 0; zoneTimer = setTimeout(nextAnn, 380); }, annQ.length ? 1500 : 2000);
 }
+function annReset() { annQ.length = 0; clearTimeout(zoneTimer); annBusy = false; zoneEl.style.opacity = 0; }
 function show(id) { for (const s of ['start', 'over', 'pause', 'shop']) $(s).classList.toggle('hidden', s !== id); }
 function zoneDecor(i) { const k = ZONES[i % ZONES.length].deco; for (const s of segments) s.userData.deco.forEach((d, j) => d.visible = j === k); }
-function setZone(i) { zoneIdx = i; zoneDecor(i); announce(ZONES[i % ZONES.length].name, 'ABSCHNITT ' + (i + 1) + ' · TAPPA ' + (i + 1)); wuff(1.2); }
+const archTex = canvasTex(1024, 192, (g, w, h) => {   // Banner in den Farben Italiens
+  g.fillStyle = '#009246'; g.fillRect(0, 0, w / 3, h); g.fillStyle = '#ffffff'; g.fillRect(w / 3, 0, w / 3, h); g.fillStyle = '#ce2b37'; g.fillRect(2 * w / 3, 0, w / 3, h);
+  g.fillStyle = 'rgba(255,255,255,.82)'; g.fillRect(40, 26, w - 80, h - 52);
+  g.fillStyle = '#7a1a1a'; g.font = '900 62px "Avenir Next", Helvetica, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText('BENVENUTI! · WILLKOMMEN!', w / 2, h / 2 + 4);
+});
+function makeArch() {   // Willkommensbogen über dem ganzen Weg (kein Hindernis)
+  const g = new THREE.Group();
+  for (const sx of [-1, 1]) { const post = cyl(0.14, 0.16, 4.6, M.wood, 10); post.position.set(sx * 4.4, 2.3, 0); g.add(post);
+    for (let k = 0; k < 9; k++) { const l = new THREE.Mesh(G.flower, XMAS_LIGHTS[k % 5]); l.position.set(sx * 4.4 + (k % 2 ? 0.17 : -0.17), 0.4 + k * 0.48, 0.1); g.add(l); } }
+  const ban = new THREE.Mesh(new THREE.PlaneGeometry(8.2, 1.55), new THREE.MeshBasicMaterial({ map: archTex, side: THREE.DoubleSide }));
+  ban.position.set(0, 4.15, 0); g.add(ban);
+  g.position.set(0, 0, SPAWN_Z); g.userData = { type: 'arch', minY: 99, maxY: 99, depth: 0.2, passed: true };
+  scene.add(g); obstacles.push(g);
+}
+let italyDone = false;
+function setZone(i) {
+  zoneIdx = i; zoneDecor(i); announce(ZONES[i % ZONES.length].name, 'ABSCHNITT ' + (i + 1) + ' · TAPPA ' + (i + 1)); wuff(1.2);
+  if (i % ZONES.length === 4) makeArch();
+}
 function resetDogPose() { x = 0; y = 0; vy = 0; lane = 1; dogRoot.rotation.set(0, 0, 0); dog.body.rotation.set(0, 0, 0); dog.body.position.set(0, 0, 0); dog.head.position.y = dog.headY; dog.head.rotation.set(0, 0, 0); dog.body.visible = true; }
 
 function startGame() {
@@ -982,8 +1160,8 @@ function startGame() {
   lane = 1; x = 0; y = 0; vy = 0; slideT = 0; hasShield = false; invuln = 0; timers.magnet = 0; timers.double = 0;
   zoneIdx = 0; zoneDecor(0); resetDogPose();
   timers.ball = 0; speedMul = 1; redBall.visible = false;
-  for (const kk in runStats) runStats[kk] = 0; mFresh = new Set(); mDoneRun = [];
-  show(null); hud.classList.remove('hidden'); $('pauseBtn').classList.remove('hidden');
+  for (const kk in runStats) runStats[kk] = 0; mFresh = new Set(); mDoneRun = []; italyDone = false; annReset();
+  show(null); hud.classList.remove('hidden'); $('pauseBtn').classList.remove('hidden'); barkBtn.classList.remove('hidden'); barkCd = 0;
   if (innerWidth <= 600) {   // am Handy: kurz zeigen, wie man steuert
     announce('⬅️ ➡️ ⬆️ ⬇️', 'WISCHEN · SCORRI'); clearTimeout(window.__hintT);
     window.__hintT = setTimeout(() => { if (state === 'run') announce('Graz · Garten', 'ABSCHNITT 1 · TAPPA 1'); }, 2200);
@@ -998,9 +1176,9 @@ function gameOver() {
   const s = score();
   bones += coinCount; SS('bones', bones);
   const d = new Date().toLocaleDateString('de-AT', { day: '2-digit', month: '2-digit' });
-  board.push({ s, d, dog: BREEDS[equip.dog].name }); board.sort((a, b) => b.s - a.s); board = board.slice(0, 5); SS('board', board);
+  board.push({ s, d, dog: BREEDS[equip.dog].name, who: playerName }); board.sort((a, b) => b.s - a.s); board = board.slice(0, 5); SS('board', board);
   const pos = board.findIndex(e => e.s === s && e.d === d);
-  $('pauseBtn').classList.add('hidden'); powersEl.innerHTML = '';
+  $('pauseBtn').classList.add('hidden'); barkBtn.classList.add('hidden'); powersEl.innerHTML = '';
   setTimeout(() => {
     $('overScore').innerHTML = `${s} Punkte · ${Math.floor(dist)} m · ${coinCount} Knochen<small style="display:block;font-size:15px;font-style:italic;opacity:.85">${s} punti · ${coinCount} ossi</small>`;
     $('overBest').textContent = pos === 0 ? '🏆 Neue Bestleistung! · Nuovo record!' : `Knochen im Napf: ${bones} 🦴`;
@@ -1023,9 +1201,19 @@ function openShop(from) {   // der Hund schaut dich an, während du aussuchst
 function renderShop() {
   $('shopGold').textContent = `Knochen im Napf: ${bones} 🦴 · ossi`;
   const list = $('shopList'); list.innerHTML = '';
-  for (const [cat, title, arr] of [['dog', 'Hunde · Cani', DOGLIST], ['scarf', 'Halstücher · Bandane', SCARVES], ['hat', 'Mützen · Cappelli', HATS], ['glasses', 'Brillen · Occhiali', GLASSES]]) {
+  for (const [cat, title, arr] of [['dog', 'Hunde · Cani', DOGLIST], ['pack', 'Rudel · Branco', PACKOPT], ['advent', '🎄 Adventsgeschenke · Regali dell\'Avvento', ADVENT], ['scarf', 'Halstücher · Bandane', SCARVES], ['hat', 'Mützen · Cappelli', HATS], ['glasses', 'Brillen · Occhiali', GLASSES]]) {
     const h = document.createElement('div'); h.className = 'shopcat'; h.textContent = title; list.appendChild(h);
     for (const it of arr) {
+      const ecat = cat === 'advent' ? it.cat : cat;
+      if (cat === 'advent') {   // Advents-Teile: ab ihrem Tag frei, vorher gesperrt
+        const row = document.createElement('div'); row.className = 'item' + (equip[ecat] === it.id ? ' on' : '');
+        row.innerHTML = `<span class="sw" style="background:#${it.color.toString(16).padStart(6, '0')}"></span><span class="nm">${it.name}<small>${it.note}</small></span>`;
+        const b = document.createElement('button');
+        if (it.day > todayDec) { b.textContent = `🔒 ab ${it.day}.12.`; b.disabled = true; b.className = 'sec'; }
+        else if (equip[ecat] === it.id) { b.textContent = 'Gewählt'; b.disabled = true; b.className = 'sec'; }
+        else { b.textContent = '🎁 Anziehen'; b.className = 'sec'; b.onclick = () => { equip[ecat] = it.id; SS('equip', equip); buildDog(); renderShop(); wuff(); }; }
+        row.appendChild(b); list.appendChild(row); continue;
+      }
       const row = document.createElement('div'); row.className = 'item' + (equip[cat] === it.id ? ' on' : '');
       const col = '#' + it.color.toString(16).padStart(6, '0');
       row.innerHTML = `<span class="sw" style="background:${col}"></span><span class="nm">${it.name}${it.note ? `<small>${it.note}</small>` : ''}</span>`;
@@ -1048,7 +1236,8 @@ let lastShare = null;
 const URL_PAGE = 'https://kroko80.github.io/natale/';
 async function shareText(t) { if (navigator.share) { try { await navigator.share({ text: t }); return; } catch (e) { if (e.name === 'AbortError') return; } } location.href = 'https://wa.me/?text=' + encodeURIComponent(t); }
 $('btnShare').onclick = () => { if (!lastShare) return; const L = lastShare;
-  shareText(`🐕 Hunde-Flitzer: ${L.s} Punkte und ${L.m} m mit dem ${L.dog}! Wer schafft mehr? 🐾\nCorri con i cani: ${L.s} punti e ${L.m} m! Chi fa di più?\n${URL_PAGE}`); };
+  const who = playerName ? playerName + ' hat' : 'Ich habe', whoIt = playerName ? playerName + ' ha fatto' : 'Ho fatto';
+  shareText(`🐕 Hunde-Flitzer: ${who} ${L.s} Punkte und ${L.m} m mit dem ${L.dog} geschafft! Wer schafft mehr? 🐾\nCorri con i cani: ${whoIt} ${L.s} punti! Chi fa di più?\n${URL_PAGE}`); };
 $('btnAgain').onclick = startGame;
 $('btnShop1').onclick = () => openShop('start');
 $('btnShop2').onclick = () => openShop('over');
@@ -1063,8 +1252,9 @@ function act(a) {
   if (state !== 'run') return;
   if (a === 'left' && lane > 0) { lane--; beep(620, 520, 0.05, 'triangle', 0.04); }
   if (a === 'right' && lane < 2) { lane++; beep(620, 520, 0.05, 'triangle', 0.04); }
-  if (a === 'up' && y <= 0.001) { vy = JUMP_V; slideT = 0; beep(380, 900, 0.14, 'triangle', 0.06); }
-  if (a === 'down') { if (y > 0.001) vy = -20; slideT = SLIDE_TIME; beep(300, 160, 0.12, 'triangle', 0.05); }
+  if (a === 'up' && y <= 0.001) { vy = JUMP_V; slideT = 0; beep(380, 900, 0.14, 'triangle', 0.06); packAct('up'); }
+  if (a === 'down') { if (y > 0.001) vy = -20; slideT = SLIDE_TIME; beep(300, 160, 0.12, 'triangle', 0.05); packAct('down'); }
+  if (a === 'bark') bark();
 }
 addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
@@ -1075,6 +1265,7 @@ addEventListener('keydown', e => {
   else if (['arrowright', 'd'].includes(k)) act('right');
   else if (['arrowup', 'w', ' '].includes(k)) { e.preventDefault(); act('up'); }
   else if (['arrowdown', 's'].includes(k)) { e.preventDefault(); act('down'); }
+  else if (k === 'b') act('bark');
 });
 let tStart = null;
 addEventListener('touchstart', e => { const t = e.touches[0]; tStart = { x: t.clientX, y: t.clientY }; }, { passive: true });
@@ -1093,6 +1284,70 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) pause
 let camBlend = 0, testFace = location.hash === '#face';
 const tmpV = new THREE.Vector3(), camGoal = new THREE.Vector3(), lookGoal = new THREE.Vector3(), camLook = new THREE.Vector3(0, 0.95, 0);
 
+// Bewegung eines Hundes (Galopp, Sprung, Platz, Schwanz, Ohren, Zunge, Blinzeln)
+function animParts(d, ph, air, vyv, sliding, dt, headTilt, blinkOfs) {
+  const sw = Math.sin(ph) * 0.9;
+  if (air) {
+    d.legs[0].rotation.x = d.legs[1].rotation.x = -1.0;
+    d.legs[2].rotation.x = d.legs[3].rotation.x = 0.9;
+    d.body.rotation.x = vyv > 0 ? 0.18 : -0.15;
+  } else {
+    d.legs[0].rotation.x = sw; d.legs[1].rotation.x = Math.sin(ph + 0.4) * 0.9;
+    d.legs[2].rotation.x = -Math.sin(ph + 0.2) * 0.9; d.legs[3].rotation.x = -Math.sin(ph + 0.6) * 0.9;
+    d.body.rotation.x = Math.sin(ph) * 0.06;
+  }
+  d.body.position.y = air ? 0 : Math.abs(Math.sin(ph)) * 0.07;
+  d.tail.rotation.z = Math.sin(time * 14 + blinkOfs) * 0.35;
+  d.ears.forEach((e, i) => e.rotation.x = Math.sin(ph + i) * 0.12);
+  d.tongue.rotation.x = 0.7 + Math.sin(time * 18 + blinkOfs) * 0.15;
+  const blink = !testFace && !window.__noBlink && ((time + blinkOfs) % 3.4) < 0.11; d.eyes.forEach(e => e.scale.y = blink ? 0.12 : 1);
+  d.head.rotation.x = Math.sin(ph * 2) * 0.05 + (d.barkT > 0 ? -0.35 * Math.sin(d.barkT * 9) : 0);
+  d.head.rotation.z = headTilt;
+  d.head.position.y += ((sliding ? d.headY - 0.2 : d.headY) - d.head.position.y) * Math.min(1, dt * 18);
+  if (sliding) {
+    d.body.position.y = -(d.L * 0.95); d.body.rotation.x = 0;
+    d.legs[0].rotation.x = d.legs[1].rotation.x = -1.4;
+    d.legs[2].rotation.x = d.legs[3].rotation.x = 1.4;
+  }
+  if (d.barkT > 0) d.barkT -= dt;
+  const ex = d.extra;   // Advents-Sachen: Lichterkette blinkt, rote Nase leuchtet, Heiligenschein schwebt
+  if (ex.bulbs) ex.bulbs.forEach((b, i) => b.material = XMAS_LIGHTS[(i + Math.floor(time * 2.5)) % 5]);
+  if (ex.redNose) ex.redNose.material.emissiveIntensity = 0.6 + Math.sin(time * 5) * 0.4;
+  if (ex.halo) ex.halo.position.y = ex.haloY + Math.sin(time * 3) * 0.02;
+}
+// Rudel: Begleithunde springen/ducken mit kleiner Verzögerung mit, laufen am Wegrand
+const lead = [];   // Verlauf: Sprung-/Platz-Befehle des Leithunds
+function packAct(kind) { lead.push({ t: time, kind }); }
+function updatePack(dt, dz) {
+  const on = equip.pack !== 'allein';
+  packRoots.forEach(r => r.visible = on);
+  if (!on) return;
+  pack.forEach((p, i) => {
+    const delay = 0.12 + i * 0.1;
+    for (const ev of lead) if (!ev['done' + i] && time - ev.t >= delay) {
+      ev['done' + i] = true;
+      if (ev.kind === 'up' && p.y <= 0.001) p.vy = JUMP_V * 0.92;
+      if (ev.kind === 'down') p.slide = SLIDE_TIME;
+      if (ev.kind === 'bark') p.d.barkT = 0.5;
+    }
+    const tx = state === 'start' ? x + p.side * 1.35 : p.side * 3.75;
+    p.x += (tx - p.x) * Math.min(1, dt * (state === 'start' ? 6 : 3));
+    if (state === 'run') { p.vy -= GRAV * dt; p.y += p.vy * dt; if (p.y < 0) { p.y = 0; p.vy = 0; } p.slide = Math.max(0, p.slide - dt); }
+    else { p.y = 0; p.vy = 0; p.slide = 0; }
+    const r = packRoots[i];
+    p.z = (p.z ?? 0.75) + ((state === 'start' ? 0.75 : camera.aspect < 0.8 ? -6 : -2.6) - (p.z ?? 0.75)) * Math.min(1, dt * 2);   // Handy hochkant: weiter vorne, damit man sie sieht
+    r.position.set(p.x, p.y, p.z);
+    r.rotation.y = state === 'start' ? -p.side * 0.25 : 0;
+    p.d.shadow.position.y = 0.02 - p.y;
+    if (state === 'run' || state === 'start') {
+      p.phase += dt * (state === 'start' ? 9 : (8 + speed * 0.32) * speedMul) * (0.97 + i * 0.05);
+      animParts(p.d, p.phase, p.y > 0.01, p.vy, p.slide > 0, dt, state === 'start' ? Math.sin(time * 1.1 + i * 2) * 0.14 : 0, 1.3 + i);
+    } else if (state === 'dead') {
+      p.d.head.rotation.z += ((p.side * 0.35) - p.d.head.rotation.z) * Math.min(1, dt * 4);   // schauen besorgt
+    }
+  });
+  while (lead.length && time - lead[0].t > 2) lead.shift();
+}
 function update(dt) {
   if (state === 'pause') return;
   time += dt;
@@ -1111,6 +1366,14 @@ function update(dt) {
   sun.color.copy(cur.sun); sun.intensity = curSunI; hemi.color.copy(cur.hemi);
   sunDisc.material.color.copy(cur.sun).lerp(new THREE.Color(0xffffff), 0.35); sunDisc.position.y = curSunY;
   flakes.material.opacity += ((Z.snow ? 0.95 : 0) - flakes.material.opacity) * k;
+  // Schlitten: alle ~40 s beim Rennen quer über den Himmel
+  sleighT -= dt;
+  if (sleighT <= 0 && !sleigh.visible && state === 'run') { sleigh.visible = true; sleighX = -40; beep(1318, 1568, 0.08, 'triangle', 0.03); beep(1568, 1318, 0.08, 'triangle', 0.03, 0.12); }
+  if (sleigh.visible) {
+    sleighX += dt * 11;
+    sleigh.position.set(sleighX, 12 + Math.sin(sleighX * 0.25) * 0.8, -50);
+    if (sleighX > 40 || state === 'start') { sleigh.visible = false; sleighT = 40; }
+  }
   if (flakes.material.opacity > 0.01) {
     const fpA = flakeGeo.attributes.position.array;
     for (let i = 0; i < FLAKES; i++) {
@@ -1135,6 +1398,8 @@ function update(dt) {
     slideT = Math.max(0, slideT - dt);
     invuln = Math.max(0, invuln - dt);
     for (const t in timers) timers[t] = Math.max(0, timers[t] - dt);
+    barkCd = Math.max(0, barkCd - dt);
+    barkFill.style.height = (barkCd / 4 * 100) + '%'; barkBtn.classList.toggle('ready', barkCd <= 0);
     if (Math.floor(time * 4) !== Math.floor((time - dt) * 4)) checkMissions();
   }
   redBall.visible = state === 'run' && timers.ball > 0;
@@ -1149,6 +1414,10 @@ function update(dt) {
     o.position.z += dz + extra;
     if (u.inner && u.type === 'roll') u.inner.rotation.x += (dz + extra) / 0.55;
     if (o.position.z > 12) { scene.remove(o); obstacles.splice(i, 1); continue; }
+    if (u.type === 'arch') {   // Durchlauf unter dem Bogen: Feuerwerk + Bonus (einmal pro Lauf)
+      if (state === 'run' && !italyDone && o.position.z > 0) { italyDone = true; coinCount += 50; fireworks(); announce('🇮🇹 Benvenuti in Italia! +50 🦴', 'GESCHAFFT · CE L\'HAI FATTA'); }
+      continue;
+    }
     if (state === 'run' && !u.passed && o.position.z > u.depth / 2 + 0.35) {
       u.passed = true;
       if (Math.abs(o.position.x - x) < 1.1) { if (u.type === 'log' || u.type === 'roll') runStats.jumps++; else if (u.type === 'bar') runStats.ducks++; }
@@ -1191,7 +1460,7 @@ function update(dt) {
   // Knochen
   const magnet = timers.magnet > 0 || timers.ball > 0;
   for (let i = coins.length - 1; i >= 0; i--) {
-    const c = coins[i]; c.position.z += dz; c.rotation.y += dt * 3.5;
+    const c = coins[i]; c.position.z += dz; c.rotation.y += dt * (c.userData.gift ? 1.8 : 3.5);
     if (magnet && state === 'run' && c.position.z > -18 && c.position.z < 2) {
       c.position.x += (x - c.position.x) * Math.min(1, dt * 9);
       c.position.y += (y + 0.7 - c.position.y) * Math.min(1, dt * 9);
@@ -1200,10 +1469,16 @@ function update(dt) {
     if (c.position.z > 8) { scene.remove(c); coins.splice(i, 1); continue; }
     if (state === 'run' && Math.abs(c.position.x - x) < 0.9 && Math.abs(c.position.z) < 0.8
         && c.position.y > y - 0.3 && c.position.y < y + top + 0.3) {
-      burst(c.position, 0xfff2c0, 6);
+      if (c.userData.gift) {   // Geschenk: +5 Knochen und Konfetti
+        for (const col of [0xff3b3b, 0xffd23a, 0x3bb8ff, 0x58e070]) burst(c.position, col, 6);
+        coinCount += 5 * (timers.double > 0 ? 2 : 1); runStats.gifts++;
+        beep(660, 990, 0.12, 'triangle', 0.07); beep(990, 1480, 0.18, 'triangle', 0.06, 0.1);
+      } else {
+        burst(c.position, 0xfff2c0, 6);
+        coinCount += timers.double > 0 ? 2 : 1;
+        beep(timers.double > 0 ? 1100 : 880, 1400, 0.08, 'square', 0.03);
+      }
       scene.remove(c); coins.splice(i, 1);
-      coinCount += timers.double > 0 ? 2 : 1;
-      beep(timers.double > 0 ? 1100 : 880, 1400, 0.08, 'square', 0.03);
     }
   }
   // Extras
@@ -1239,38 +1514,16 @@ function update(dt) {
   if (state === 'run' || state === 'start') {
     const air = y > 0.01;
     runPhase += dt * (state === 'start' ? 9 : (8 + speed * 0.32) * speedMul);
-    const ph = runPhase, sw = Math.sin(ph) * 0.9;
-    if (air) {                                         // Sprung: vorne nach vorn, hinten nach hinten gestreckt
-      d.legs[0].rotation.x = d.legs[1].rotation.x = -1.0;
-      d.legs[2].rotation.x = d.legs[3].rotation.x = 0.9;
-      d.body.rotation.x = vy > 0 ? 0.18 : -0.15;
-    } else {                                           // Galopp
-      d.legs[0].rotation.x = sw; d.legs[1].rotation.x = Math.sin(ph + 0.4) * 0.9;
-      d.legs[2].rotation.x = -Math.sin(ph + 0.2) * 0.9; d.legs[3].rotation.x = -Math.sin(ph + 0.6) * 0.9;
-      d.body.rotation.x = Math.sin(ph) * 0.06;
-    }
-    d.body.position.y = air ? 0 : Math.abs(Math.sin(ph)) * 0.07;
-    d.tail.rotation.z = Math.sin(time * 14) * 0.35;    // Schwanzwedeln
-    d.ears.forEach((e, i) => e.rotation.x = Math.sin(ph + i) * 0.12);
-    d.tongue.rotation.x = 0.7 + Math.sin(time * 18) * 0.15;                       // Zunge wackelt
-    const blink = !testFace && !window.__noBlink && (time % 3.4) < 0.11; d.eyes.forEach(e => e.scale.y = blink ? 0.12 : 1);   // blinzeln
-    d.head.rotation.x = Math.sin(ph * 2) * 0.05;
-    d.head.rotation.z = state === 'start' ? Math.sin(time * 1.3) * 0.16 : 0;      // Kopf schief legen
-    d.head.position.y += ((sliding ? d.headY - 0.2 : d.headY) - d.head.position.y) * Math.min(1, dt * 18);
+    animParts(d, runPhase, air, vy, sliding, dt, state === 'start' ? Math.sin(time * 1.3) * 0.16 : 0, 0);
     dogRoot.rotation.z = (x - LANES[lane]) * 0.1;
     dogRoot.rotation.y = (x - LANES[lane]) * 0.12;
-    if (sliding) {                                     // "Platz!": flach auf den Bauch
-      d.body.position.y = -(d.L * 0.95);
-      d.body.rotation.x = 0;
-      d.legs[0].rotation.x = d.legs[1].rotation.x = -1.4;
-      d.legs[2].rotation.x = d.legs[3].rotation.x = 1.4;
-    }
   } else if (state === 'dead') {
     d.body.visible = true;
     dogRoot.rotation.z = Math.min(Math.PI / 2, dogRoot.rotation.z + dt * 6);   // kippt zur Seite
     d.tail.rotation.z = Math.sin(time * 4) * 0.2;
   }
 
+  updatePack(dt, dz);
   // Kamera: im Menü vorne (der Hund schaut dich an), im Spiel dahinter
   shake = Math.max(0, shake - dt);
   const sh = shake * 0.4;
@@ -1325,7 +1578,7 @@ if (location.hash.startsWith('#pose=')) {   // nur Ansicht ohne Menü (für Vors
   equip.dog = location.hash.slice(6); buildDog(); window.__noBlink = true; $('start').classList.add('hidden'); muteBtn.classList.add('hidden');
 }
 // Testzugang (für automatische Prüfung)
-window.__game = { obstacles, items, cats, runStats, _spawn: makeObstacle, _item: makeItem, _cat: spawnCat, get missions() { return mActive.map(id => [id, mTarget(id)]); }, get speed() { return speed; },
+window.__game = { obstacles, items, cats, runStats, _spawn: makeObstacle, _item: makeItem, _cat: spawnCat, _gift: makeGift, _sleigh() { sleighT = 0; }, get missions() { return mActive.map(id => [id, mTarget(id)]); }, get speed() { return speed; },
   get x() { return x; }, get lane() { return lane; }, get y() { return y; }, get state() { return state; },
   get dist() { return dist; }, set dist(v) { dist = v; }, get coins() { return coinCount; }, get shield() { return hasShield; },
   get timers() { return timers; }, set noSpawn(v) { testNoSpawn = v; }, get bones() { return bones; }, setDog(id) { equip.dog = id; buildDog(); }, act, startGame };
