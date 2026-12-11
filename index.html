@@ -183,6 +183,38 @@
   .qbig { font-size:56px; font-weight:900; line-height:1; margin:10px 0; }
   .musicbtn { position:fixed; right:14px; bottom:14px; z-index:60; width:54px; height:54px; padding:0; font-size:24px; display:flex; align-items:center; justify-content:center; }
   .foot { color:#9fb6ff; text-align:center; font-size:11px; margin-top:34px; opacity:.85; line-height:1.5; }
+
+  /* ---- Süden: Tombola + Dialekt ---- */
+  .tabs { grid-template-columns:repeat(6,1fr); }
+  .tabs button { font-size:22px; padding:10px 2px 8px; }
+  .tabs button span { font-size:11px; }
+  .zio { text-align:center; margin:10px 4px 0; font-weight:800; color:#ffe7a3; line-height:1.35; }
+  .zio small { display:block; font-weight:600; font-style:italic; color:#9fb6ff; }
+  .tball { width:118px; height:118px; margin:6px auto 4px; border-radius:50%; background:radial-gradient(circle at 28% 24%,rgba(255,255,255,.85) 0 7%,rgba(255,214,211,.6) 12%,#e0413a 45%,#9e1f1a 100%); display:flex; align-items:center; justify-content:center; font-size:54px; font-weight:900; color:#fff; text-shadow:0 3px 0 rgba(0,0,0,.35); box-shadow:0 10px 24px rgba(0,0,0,.35); }
+  .tball.roll { animation:troll .6s ease; }
+  @keyframes troll { 0%{transform:rotate(-200deg) scale(.4)} 70%{transform:rotate(12deg) scale(1.08)} 100%{transform:none} }
+  .tnap { font-size:22px; font-weight:900; margin-top:6px; }
+  .tit { font-style:italic; color:#7a5a4a; font-size:15px; }
+  .tde { font-weight:800; font-size:17px; margin-top:2px; }
+  .tjoke { margin-top:6px; font-weight:900; color:#c2302a; }
+  .tjoke small { display:block; font-weight:600; font-style:italic; color:#8b6b5b; }
+  .cart { display:grid; grid-template-columns:repeat(9,1fr); gap:3px; margin:14px 0 4px; background:#e6d6bd; padding:5px; border-radius:12px; }
+  .cart i { font-style:normal; aspect-ratio:1/1.15; display:flex; align-items:center; justify-content:center; border-radius:6px; font-weight:900; font-size:15px; background:#fff; color:var(--ink); }
+  .cart i.e { background:transparent; }
+  .cart i.hit { background:var(--red); color:#fff; transform:scale(1.05); }
+  .tlab { font-size:12px; font-weight:800; color:#7a5a4a; margin-top:10px; }
+  .board { display:grid; grid-template-columns:repeat(10,1fr); gap:2px; margin-top:6px; }
+  .board i { font-style:normal; font-size:10px; font-weight:800; padding:3px 0; border-radius:4px; background:#efe3cf; color:#b8a48a; }
+  .board i.d { background:var(--gold); color:var(--ink); }
+  .board i.last { background:var(--red); color:#fff; }
+  .tprize { display:flex; flex-wrap:wrap; gap:5px; justify-content:center; margin-top:8px; }
+  .tprize span { font-size:12px; font-weight:800; padding:4px 8px; border-radius:999px; background:#efe3cf; color:#b8a48a; }
+  .tprize span.got { background:var(--green); color:#fff; }
+  .dia { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
+  .dia button { background:var(--cream); color:var(--ink); border-radius:16px; padding:12px 8px; min-height:92px; font-size:15px; font-weight:900; line-height:1.25; box-shadow:0 4px 0 rgba(0,0,0,.25); }
+  .dia button { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+  .dia button.flip { background:#fff; border:3px solid var(--gold); font-size:14px; }
+  .dia button small { display:block; font-weight:600; font-style:italic; color:#8b6b5b; font-size:12px; margin-top:5px; }
 </style>
 </head>
 <body>
@@ -236,6 +268,7 @@
       <button data-t="turm">🎁<span>Turm</span></button>
       <button data-t="quiz">❓<span>Quiz</span></button>
       <button data-t="flitzer">🐕<span>Flitzer</span></button>
+      <button data-t="sud">🎲<span>Tombola</span></button>
     </div>
     <div class="panel on" id="p-kekse">
     <h3 class="ptitle">Fang die Kekse!<small>Prendi i biscotti!</small></h3>
@@ -290,6 +323,25 @@
     <div class="panel" id="p-quiz">
       <h3 class="ptitle">Österreich oder Italien?<small>Austria o Italia? Il quiz di Natale</small></h3>
       <div class="qcard" id="qcard"></div>
+    </div>
+
+    <div class="panel" id="p-sud">
+      <h3 class="ptitle">Tombola napoletana<small>L'angolo del Sud</small></h3>
+      <p class="zio" id="zcards"></p>
+      <div class="qcard">
+        <div class="qtop"><span id="tcount">Gezogen: 0/90</span><span id="tbestr"></span></div>
+        <div class="tball" id="tballn">?</div>
+        <div id="tsm"><div class="tde">Zieh eine Zahl! Jede hat in Neapel eine Bedeutung, die „Smorfia“.</div><div class="tit">Estrai un numero! Ognuno ha il suo significato nella smorfia.</div></div>
+        <div class="mbtns"><button class="b-gold" id="tdraw">🎲 Ziehen · Estrai!</button><button class="b-white" id="tdraw5">⏩ ×5</button></div>
+        <div class="tlab">DEINE KARTE · LA TUA CARTELLA</div>
+        <div class="cart" id="cart"></div>
+        <div class="tprize" id="tprize"></div>
+        <div class="tlab">TABELLONE</div>
+        <div class="board" id="tboard"></div>
+        <div class="mbtns"><button class="b-white" id="tnew">🔀 Neue Runde · Nuova partita</button></div>
+      </div>
+      <h3 class="ptitle" style="margin-top:22px">Neapolitanisch für Anfänger<small>Napoletano per principianti · tocca le carte!</small></h3>
+      <div class="dia" id="dia"></div>
     </div>
   </section>
 
@@ -701,7 +753,13 @@ document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{
     {q:"Was ist ein „presepe“?", i:"Che cos'è il presepe?", a:[["Eine Weihnachtskrippe","Il presepe"],["Eine Christbaumkugel","Una pallina"],["Ein Lebkuchen","Un pan di zenzero"]], e:["Die Krippe mit Maria, Josef und dem Jesuskind. Besonders berühmt sind die aus Neapel.","Famosissimi quelli di Napoli!"]},
     {q:"Wann zieht in Österreich der Krampus durch die Straßen?", i:"Quando gira per le strade il Krampus in Austria?", a:[["Am 5. Dezember","Il 5 dicembre"],["Am 24. Dezember","Il 24 dicembre"],["Zu Silvester","A Capodanno"]], e:["Am Abend vor dem Nikolaustag (6. Dezember).","La sera prima di San Nicolò (6 dicembre)."]},
     {q:"Der Hund möchte vom Panettone naschen. Darf er?", i:"Il cane vuole assaggiare il panettone. Può?", a:[["Nein! Rosinen sind giftig für Hunde","No! L'uvetta è tossica per i cani"],["Ja, ein kleines Stück","Sì, un pezzetto"],["Nur zu Weihnachten","Solo a Natale"]], e:["Rosinen und Trauben können die Nieren von Hunden schädigen. Lieber ein Hundekeks! 🐶","L'uvetta e l'uva possono danneggiare i reni dei cani."]},
-    {q:"Wie sagt man „Frohe Weihnachten“ auf Italienisch?", i:"E „Frohe Weihnachten“ in italiano?", a:[["Buon Natale","Buon Natale"],["Buona Pasqua","Buona Pasqua"],["Buon appetito","Buon appetito"]], e:["Buon Natale! Und „Buona Pasqua“ heben wir uns für Ostern auf. 😉","Buon Natale a tutti!"]}
+    {q:"Wie sagt man „Frohe Weihnachten“ auf Italienisch?", i:"E „Frohe Weihnachten“ in italiano?", a:[["Buon Natale","Buon Natale"],["Buona Pasqua","Buona Pasqua"],["Buon appetito","Buon appetito"]], e:["Buon Natale! Und „Buona Pasqua“ heben wir uns für Ostern auf. 😉","Buon Natale a tutti!"]},
+    {q:"Was kommt in Neapel an der Vigilia traditionell auf den Tisch?", i:"Cosa non può mancare alla Vigilia a Napoli?", a:[["Der Capitone, ein großer Aal","Il capitone"],["Ein Wiener Schnitzel","La cotoletta"],["Eine Weihnachtsgans","L'oca"]], e:["Der Capitone! In der Smorfia, den Tombola-Zahlen aus Neapel, ist er sogar die Nummer 32.","Il capitone! Nella smorfia è il numero 32."]},
+    {q:"Was sind Struffoli?", i:"Che cosa sono gli struffoli?", a:[["Frittierte Teigkügelchen mit Honig und bunten Streuseln","Palline di pasta fritte con miele e confettini"],["Eine Pizza mit Würstel","Una pizza con i würstel"],["Eine Krippenfigur","Una statuina del presepe"]], e:["Struffoli sind die Weihnachtsnascherei aus Neapel.","Gli struffoli sono il dolce di Natale napoletano."]},
+    {q:"In welcher Straße in Neapel gibt es das ganze Jahr Krippenfiguren?", i:"In quale strada di Napoli si trovano le statuine del presepe tutto l'anno?", a:[["Via San Gregorio Armeno","Via San Gregorio Armeno"],["Via del Corso","Via del Corso"],["Via Montenapoleone","Via Montenapoleone"]], e:["In der Via San Gregorio Armeno reiht sich eine Krippenwerkstatt an die andere.","La strada dei presepi!"]},
+    {q:"Was ist beim Kartenspiel Scopa der „Settebello“?", i:"Nella scopa, che cos'è il settebello?", a:[["Die Sieben der Münzen (Denari)","Il sette di denari"],["Der König der Schwerter","Il re di spade"],["Der Joker","Il jolly"]], e:["Der Settebello bringt einen Punkt. Die neapolitanischen Karten haben 40 Blätter in vier Farben: Coppe, Denari, Spade, Bastoni.","Il settebello vale un punto! Le carte napoletane: coppe, denari, spade e bastoni."]},
+    {q:"Welcher Kuchen aus Neapel gehört zu Ostern, nicht zu Weihnachten?", i:"Quale dolce napoletano è di Pasqua e non di Natale?", a:[["Die Pastiera","La pastiera"],["Die Struffoli","Gli struffoli"],["Die Roccocò","I roccocò"]], e:["Die Pastiera ist der Osterkuchen. Zu Weihnachten gibt es Struffoli und Roccocò.","La pastiera è di Pasqua. A Natale: struffoli e roccocò!"]},
+    {q:"In der Smorfia hat jede Tombola-Zahl eine Bedeutung. Was ist die 90?", i:"Nella smorfia napoletana, che cosa significa il 90?", a:[["Die Angst","La paura"],["Weihnachten","Natale"],["Der Kaffee","Il caffè"]], e:["90 = 'A paura, die Angst! Weihnachten ist die 25 und der Kaffee die 42.","90, la paura! Natale è il 25 e il caffè il 42."]}
   ];
   const N=10; let set=[], n=0, pts=0;
   const shuf=a=>{ a=[...a]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
@@ -736,6 +794,72 @@ document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{
     SND.big(); if(pts>=8) burst(120);
   }
   startQ();
+})();
+
+/* ---------- Süden: Tombola napoletana + Dialekt ---------- */
+(function sud(){
+  const S={"1": ["L'Italia", "L'Italia", "Italien"], "2": ["'A criatura", "La bambina", "Das kleine Mädchen"], "3": ["'A jatta", "La gatta", "Die Katze"], "4": ["'O puorco", "Il maiale", "Das Schwein"], "5": ["'A mano", "La mano", "Die Hand"], "7": ["'O vasetto", "Il vaso di creta", "Das Tontöpfchen"], "8": ["'A Maronna", "La Madonna", "Die Muttergottes"], "9": ["'A figliata", "La figliolanza", "Die Kinderschar"], "10": ["'E fasule", "I fagioli", "Die Bohnen"], "11": ["'E surice", "I topolini", "Die Mäuschen"], "12": ["'E surdate", "I soldati", "Die Soldaten"], "13": ["Sant'Antuono", "Sant'Antonio", "Der heilige Antonius"], "14": ["'O 'mbriaco", "L'ubriaco", "Der Betrunkene"], "15": ["'O guaglione", "Il ragazzo", "Der Bub"], "17": ["'A disgrazzia", "La sfortuna", "Das Pech"], "18": ["'O sanghe", "Il sangue", "Das Blut"], "19": ["'A resata", "La risata", "Das Lachen"], "20": ["'A festa", "La festa", "Das Fest"], "22": ["'O pazzo", "Il pazzo", "Der Verrückte"], "23": ["'O scemo", "Lo scemo", "Der Dummkopf"], "24": ["'E gguardie", "Le guardie", "Die Polizei"], "25": ["Natale", "Natale", "Weihnachten"], "26": ["Nanninella", "La piccola Anna", "Die kleine Anna"], "27": ["'O càntaro", "Il pitale", "Der Nachttopf"], "31": ["'O patrone 'e casa", "Il padrone di casa", "Der Hausherr"], "32": ["'O capitone", "Il capitone", "Der Aal"], "33": ["L'anne 'e Cristo", "Gli anni di Cristo", "Die Jahre Christi"], "34": ["'A capa", "La testa", "Der Kopf"], "35": ["L'auciello", "L'uccellino", "Das Vögelchen"], "36": ["'E castagnelle", "Le nacchere", "Die Kastagnetten"], "37": ["'O monaco", "Il monaco", "Der Mönch"], "38": ["'E mazzate", "Le botte", "Die Watschen"], "39": ["'A funa 'nganna", "Il cappio al collo", "Der Strick um den Hals"], "40": ["'A paposcia", "La noia", "Die Langeweile"], "41": ["'O curtiello", "Il coltello", "Das Messer"], "42": ["'O ccafè", "Il caffè", "Der Kaffee"], "43": ["'Onna ô balcone", "La donna al balcone", "Die Neugierige am Balkon"], "44": ["'E ccancelle", "La prigione", "Das Gefängnis"], "45": ["'O vino bbuono", "Il vino buono", "Der gute Wein"], "46": ["'E denare", "Il denaro", "Das Geld"], "47": ["'O muorto", "Il morto", "Der Tote"], "48": ["'O muorto che pparla", "Il morto che parla", "Der Tote, der spricht"], "49": ["'O piezzo 'e carne", "La carne", "Das Stück Fleisch"], "50": ["'O ppane", "Il pane", "Das Brot"], "51": ["'O ciardino", "Il giardino", "Der Garten"], "52": ["'A mamma", "La mamma", "Die Mama"], "53": ["'O viecchio", "Il vecchio", "Der Alte"], "54": ["'O cappiello", "Il cappello", "Der Hut"], "55": ["'A museca", "La musica", "Die Musik"], "56": ["'A caduta", "La caduta", "Der Sturz"], "57": ["'O scartellato", "Il gobbo", "Der Bucklige"], "58": ["'O paccotto", "Il pacco", "Das Paket"], "59": ["'E pile", "I peli", "Die Haare"], "60": ["'O lamiento", "Il lamento", "Das Jammern"], "61": ["'O cacciatore", "Il cacciatore", "Der Jäger"], "62": ["'O muorto acciso", "Il morto ammazzato", "Der Ermordete"], "63": ["'A sposa", "La sposa", "Die Braut"], "64": ["'A sciammerìa", "La marsina", "Der Frack"], "65": ["'O chianto", "Il pianto", "Das Weinen"], "66": ["'E ddoje zetelle", "Le due zitelle", "Die zwei alten Jungfern"], "68": ["'A zuppa cotta", "La zuppa cotta", "Die gekochte Suppe"], "69": ["Sott'e 'ncoppa", "Sottosopra", "Drunter und drüber"], "70": ["'O palazzo", "Il palazzo", "Der Palast"], "72": ["'A maraviglia", "Lo stupore", "Das Staunen"], "73": ["'O spitale", "L'ospedale", "Das Spital"], "74": ["'A rotta", "La grotta", "Die Grotte"], "75": ["Pulecenella", "Pulcinella", "Pulcinella, Neapels Spaßmacher"], "76": ["'A funtana", "La fontana", "Der Brunnen"], "77": ["'E diavulille", "I diavoli", "Die Teufelchen"], "79": ["'O mariuolo", "Il ladro", "Der Dieb"], "80": ["'A vocca", "La bocca", "Der Mund"], "81": ["'E sciure", "I fiori", "Die Blumen"], "82": ["'A tavula 'mbandita", "La tavola imbandita", "Der gedeckte Festtisch"], "83": ["'O maletiempo", "Il maltempo", "Das Sauwetter"], "84": ["'A chiesa", "La chiesa", "Die Kirche"], "85": ["Ll'aneme d''o priatorio", "Le anime del Purgatorio", "Die Seelen im Fegefeuer"], "86": ["'A puteca", "La bottega", "Der Laden"], "87": ["'E perucchie", "I pidocchi", "Die Läuse"], "88": ["'E casecavalle", "I caciocavalli", "Die Caciocavallo-Käse"], "89": ["'A vecchia", "La vecchia", "Die Alte"], "90": ["'A paura", "La paura", "Die Angst"]}, RUDE=[6, 16, 21, 28, 29, 30, 67, 71, 78], JOKE={"3": ["Achtung, Hunde! 🐶", "Attenzione, ci sono i cani!"], "25": ["Bald ist es so weit! 🎄", "Ci siamo quasi!"], "32": ["Der kommt in Neapel an der Vigilia auf den Tisch!", "Alla Vigilia, a Napoli, non può mancare!"], "34": ["Capa 'e ceppone! 🪵😂", "Testa di legno! 🪵"], "42": ["Ohne den geht im Süden gar nichts ☕", "Senza caffè non si parte!"], "46": ["Wer gewinnt beim Kartenspielen? 🃏", "Chi vince a carte?"], "53": ["Opa fährt?! 😱🤦‍♂️🤞", "Opa guida? 😱🤦‍♂️🤞"], "58": ["Das schönste Paket gibt's am 24.! 🎁", "Il pacco più bello arriva il 24!"], "59": ["…von drei Hunden, überall am Sofa 🐕🐕🐕", "…di tre cani, su tutto il divano!"], "69": ["So schaut's aus, wenn drei Hunde Weihnachten feiern 🐾", "Così è casa con tre cani a Natale!"], "82": ["Bis zur Vigilia! 🍽️", "Ci vediamo alla Vigilia!"], "90": ["…wenn Opa fährt! 😱🚗", "…quando guida Opa! 😱🚗"]}, DIA=[["Appost stamm!", "Na super, dann sind wir ja bestens versorgt! (ironisch)", "Siamo a posto!"], ["Capa 'e ceppone!", "Holzkopf! Dickschädel!", "Testa di legno!"], ["Nun si' mica pasta minuta!", "Du bist ja kein kleiner Fisch!", "Non sei mica pasta minuta!"], ["Opa guida? 😱", "Opa fährt?! Daumen drücken! 🤞", "Guida Opa? Incrociamo le dita!"], ["Chi va chiano va sano e va luntano", "Wer langsam fährt, kommt gesund und weit. Opas Motto! 🚗", "Chi va piano va sano e va lontano"], ["Jamme, jà!", "Auf geht's!", "Andiamo, dai!"], ["Uè, guagliò!", "He, Bursche!", "Ehi, ragazzo!"], ["Tengo famme!", "Ich hab Hunger!", "Ho fame!"], ["Ccà nisciuno è fesso!", "Hier ist keiner blöd!", "Qui nessuno è fesso!"], ["Ogni scarrafone è bell' a mamma soja", "Für jede Mama ist ihr Kakerlak der Schönste.", "Ogni scarafaggio è bello per la sua mamma"], ["Mannaggia!", "Verflixt!", "Accidenti!"], ["Statte buono!", "Mach's gut!", "Stammi bene!"]];
+  const PRZ=[[2,"Ambo"],[3,"Terno"],[4,"Quaterna"],[5,"Cinquina"],[15,"Tombola"]];
+  // Karten-Countdown
+  $("zcards").innerHTML = PARTY ? "🃏 Heute wird Karten gespielt, wie früher!<small>Oggi si gioca a carte, come una volta!</small>"
+    : `🃏 Noch ${DL0===1?"1 Mal":DL0+" Mal"} schlafen bis zur ersten Partie Karten wie früher!<small>Ancora ${DL0===1?"1 notte":DL0+" notti"} alla prima partita a carte di una volta!</small>`;
+  let bag, drawn, card, got;
+  function mkCard(){ // 3 Reihen x 9 Spalten, je Reihe 5 Zahlen, Spalte = Zehner (1-9, 10-19 ... 80-90)
+    const rows=[0,1,2].map(()=>{ const c=[...Array(9).keys()]; for(let i=8;i>0;i--){const j=Math.floor(Math.random()*(i+1));[c[i],c[j]]=[c[j],c[i]];} return c.slice(0,5); });
+    const g=[[],[],[]].map(()=>Array(9).fill(0));
+    for(let col=0;col<9;col++){
+      const rs=[0,1,2].filter(r=>rows[r].includes(col)); if(!rs.length) continue;
+      const lo=col===0?1:col*10, hi=col===8?90:col*10+9, pool=[]; for(let n=lo;n<=hi;n++) pool.push(n);
+      const pick=[]; while(pick.length<rs.length){ const n=pool.splice(Math.floor(Math.random()*pool.length),1)[0]; pick.push(n); }
+      pick.sort((a,b)=>a-b); rs.forEach((r,k)=>g[r][col]=pick[k]);
+    }
+    return g;
+  }
+  function draw(){
+    $("cart").innerHTML=card.flat().map(n=>n?`<i data-n="${n}" class="${drawn.includes(n)?"hit":""}">${n}</i>`:'<i class="e"></i>').join("");
+    $("tboard").innerHTML=Array.from({length:90},(_,i)=>{const n=i+1;return `<i class="${n===drawn[drawn.length-1]?"last":drawn.includes(n)?"d":""}">${n}</i>`;}).join("");
+    $("tprize").innerHTML=PRZ.map(([k,t])=>`<span class="${got.includes(t)?"got":""}">${t}</span>`).join("");
+    $("tcount").textContent=`Gezogen · Estratti: ${drawn.length}/90`;
+    const b=getRec("natale_tombola"); $("tbestr").textContent=b?"🏆 "+b:"";
+  }
+  function reset(){
+    bag=[...Array(90).keys()].map(i=>i+1); drawn=[]; got=[]; card=mkCard();
+    $("tballn").textContent="?"; $("tdraw").disabled=false; $("tdraw5").disabled=false;
+    $("tsm").innerHTML='<div class="tde">Zieh eine Zahl! Jede hat in Neapel eine Bedeutung, die „Smorfia“.</div><div class="tit">Estrai un numero! Ognuno ha il suo significato nella smorfia.</div>';
+    draw();
+  }
+  function pull(){
+    if(!bag.length||got.includes("Tombola")) return;
+    const n=bag.splice(Math.floor(Math.random()*bag.length),1)[0]; drawn.push(n);
+    const ball=$("tballn"); ball.textContent=n; ball.classList.remove("roll"); void ball.offsetWidth; ball.classList.add("roll");
+    let html;
+    if(RUDE.includes(n)) html=`<div class="tnap">🙊 ${n}…</div><div class="tde">Was die ${n} bedeutet? Fragt den Zio! 😏</div><div class="tit">Il ${n}? Chiedetelo allo zio! 😏</div>`;
+    else { const s=S[n]; html=`<div class="tnap">${s[0]}</div><div class="tit">${s[1]}</div><div class="tde">${s[2]}</div>`;
+      if(JOKE[n]) html+=`<div class="tjoke">${JOKE[n][0]}${JOKE[n][1]!==JOKE[n][0]?`<small>${JOKE[n][1]}</small>`:""}</div>`; }
+    $("tsm").innerHTML=html;
+    // Gewinne prüfen (wie echte Tombola: Ambo/Terno... in einer Reihe)
+    const best=Math.max(...card.map(r=>r.filter(x=>x&&drawn.includes(x)).length));
+    const all=card.flat().filter(x=>x).every(x=>drawn.includes(x));
+    let neu=null; for(const [k,t] of PRZ){ if(got.includes(t)) continue; if((t==="Tombola"&&all)||(t!=="Tombola"&&best>=k)){ got.push(t); neu=t; } }
+    draw();
+    if(n===25){ burst(60); SND.big(); } else if(card.flat().includes(n)) SND.yum(); else SND.door();
+    if(neu==="Tombola") win(); else if(neu){ toast(`🎉 ${neu}!`, "Bravo! Avanti così!"); SND.big(); }
+  }
+  function win(){
+    const k=drawn.length, b=getRec("natale_tombola"), rec=!b||k<b; if(rec) setRec("natale_tombola",k);
+    $("tdraw").disabled=true; $("tdraw5").disabled=true; burst(140); SND.big();
+    $("tsm").innerHTML+=`<div class="qq" style="margin-top:10px">🎉 TOMBOLA! In ${k} Ziehungen!<small style="display:block;font-size:14px;font-style:italic;color:#7a5a4a">Tombola in ${k} estrazioni!</small></div>
+      ${rec?'<div style="font-weight:900;color:#2fa35a">Neuer Rekord! · Nuovo record!</div>':""}
+      <div class="mbtns"><button class="b-green" id="tshare">📲 In die Gruppe schicken</button></div>`;
+    $("tshare").onclick=()=>shareText(`🎲 TOMBOLA! Nach ${k} Ziehungen war meine Karte voll. Schaffst du's schneller? 🐾\nTombola in ${k} estrazioni! Chi fa meglio?\n${URL_PAGE}`);
+    draw();
+  }
+  $("tdraw").onclick=pull; $("tdraw5").onclick=()=>{ for(let i=0;i<5&&!got.includes("Tombola");i++) pull(); }; $("tnew").onclick=()=>{ reset(); SND.door(); };
+  reset();
+  // Dialekt-Karten
+  DIA.forEach(d=>{ const b=document.createElement("button"); b.innerHTML=d[0];
+    b.onclick=()=>{ const f=b.classList.toggle("flip"); b.innerHTML = f ? `${d[1]}<small>🇮🇹 ${d[2]}</small>` : d[0]; SND.boing(); };
+    $("dia").appendChild(b); });
 })();
 </script>
 </body>
